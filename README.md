@@ -1,0 +1,11 @@
+# TokenTrim
+
+TokenTrim helps developers estimate the monthly cost of language model calls. The first working version compares standard Claude text rates and saves a local workload snapshot for later review.
+
+## Local setup
+
+Use Node 22.18 and npm. Run `npm ci`, then `npm run dev` and visit http://localhost:3000. This version needs no credentials. For production run `npm run build` then `npm start`. To deploy, import this repository into Vercel with the Next.js preset.
+
+## Verification
+
+Run `npm run lint`, `npm run typecheck` and `npm test`. The example uses 100,000 calls with 2,000 input and 500 output tokens each. Claude Sonnet 4.6 should cost $600 for input and $750 for output. See [rates](PRICING_SOURCES.md).
