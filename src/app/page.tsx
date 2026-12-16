@@ -38,13 +38,13 @@ export default function Home() {
   try {result=estimate(line);} catch(e){error=(e as Error).message;}
   const previous = saved && estimate(saved);
   return <main>
-    <header><strong><i aria-hidden="true">◩</i> TokenTrim</strong><a href="#rates">Model pricing ↓</a></header>
+    <header><strong><i aria-hidden="true">◩</i> TokenTrim</strong><nav><a href="#compare">Compare</a><a href="#rates">Pricing</a></nav></header>
     <div className="hero">
       <small>LLM COST CALCULATOR</small>
-      <h1>Where does your<br/>token budget go?</h1>
-      <p>Estimate your API bill from monthly calls and average token usage.</p>
+      <h1>What does your<br/><em>workload cost?</em></h1>
+      <p>Enter your usage once to compare monthly costs across three Claude models.</p>
     </div>
-    <section>
+    <section className="calculator">
       <article>
         <div className="row"><h2>Your workload</h2><button className="link" onClick={()=>update(example)}>Load example</button></div>
         <label>Anthropic model<select value={line.model} onChange={e=>update({...line,model:e.target.value})}>
@@ -79,6 +79,23 @@ export default function Home() {
       <span>Saved · {saved.model} · {usd(previous.monthly)}/mo</span>
       <button className="link" onClick={()=>update(saved)}>Restore inputs</button>
     </div>}
+    <section id="compare" aria-labelledby="comparison">
+      <small>MODEL COMPARISON</small>
+      <h2 id="comparison">Same traffic, different prices</h2>
+      <p>Standard monthly rates for identical token counts. Quality and token usage may vary by model.</p>
+      {result ? models.map(model => {
+        const cost = estimate({...line, model:model.name}).monthly;
+        const current = line.model === model.name;
+        const difference = Math.abs(cost - result.monthly);
+        return <button key={model.name} className="option" aria-pressed={current}
+          onClick={()=>update({...line, model:model.name})}>
+          <strong>{model.name}</strong>
+          <span className="meter" aria-hidden="true"><span style={{width:100*cost/estimate({...line,model:models[0].name}).monthly+"%"}}/></span>
+          <strong>{usd(cost)}</strong>
+          <span>{current ? "Selected" : usd(difference) + (cost < result.monthly ? " less" : " more")}</span>
+        </button>;
+      }) : <p>Complete the workload above to compare costs.</p>}
+    </section>
     <details id="rates" open>
       <summary>Standard rates per million tokens</summary>
       {models.map(m=><div className="row" key={m.name}>{m.name}<span>${m.input} input · ${m.output} output</span></div>)}
