@@ -22,3 +22,7 @@ The same command runs tests/workloads.test.mjs.
 12. Original single-workload migration.
 13. Percentage and choice validation.
 14. Corrupted storage and workload count limits.
+
+## Deployment smoke check
+
+Run `node scripts/check-live.mjs` or select **Check public calculator** in GitHub Actions and run the workflow on main. The check requests the public Vercel URL without cookies, rejects unexpected redirects and checks the initial calculator content, six provider groups and $1,350 sample. After a production build, use `node scripts/check-live.mjs --local` to check the generated HTML offline. Neither check exercises interactive browser controls.

@@ -1,5 +1,7 @@
 # TokenTrim
 
+[Open TokenTrim on Vercel](https://tokentrim-indol.vercel.app/)
+
 TokenTrim helps developers estimate the monthly cost of language model calls. The first working version compares standard text rates across six providers and saves a local workload snapshot for later review.
 
 ## Local setup
