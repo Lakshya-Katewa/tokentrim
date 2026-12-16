@@ -66,3 +66,55 @@ export function estimate(line: Workload) {
   const outputCost = +calls * +output * rate.output * factor / 1e6;
   return { inputCost, outputCost, monthly: inputCost + outputCost, model };
 }
+
+export const tasks = ["Chat", "Classification / extraction", "Summarisation",
+  "Code generation", "RAG / Q&A", "Agentic / multi-step"];
+export const qualities = ["Must stay frontier", "Good enough is fine", "Cheapest that works"];
+export const limit = 10;
+export type Draft = Workload & {
+  task: string; quality: string; prefix: string; batch: string;
+};
+export const sample: Draft = {
+  ...example, task: tasks[0], quality: qualities[1], prefix: "0", batch: "0",
+};
+
+export function restoreDraft(raw: string): Draft[] {
+  const value = JSON.parse(raw);
+  const rows = Array.isArray(value) ? value : [value];
+  if (!rows.length || rows.length > limit) throw new Error("Invalid draft size.");
+  return rows.map(row => {
+    if (!row || !models.some(m=>m.name===row.model)) throw new Error("Unknown model.");
+    const line = {
+      model: row.model, input: row.input, output: row.output, calls: row.calls,
+      peak: row.peak ?? "100", task: row.task ?? sample.task,
+      quality: row.quality ?? sample.quality, prefix: row.prefix ?? "0", batch: row.batch ?? "0",
+    };
+    // Retain unfinished numeric edits across reloads. Validate before calculating.
+    if (!tasks.includes(line.task) || !qualities.includes(line.quality) ||
+        Object.values(line).some(v=>typeof v !== "string" || v.length > 100))
+      throw new Error("Invalid draft fields.");
+    return line;
+  });
+}
+
+export function summarize(lines: Draft[]) {
+  if (!lines.length || lines.length > limit) throw new Error("Invalid workload count.");
+  const rows = lines.map(line=>{
+    try {
+      if (!tasks.includes(line.task) || !qualities.includes(line.quality))
+        throw new Error("Choose a task and quality requirement.");
+      for (const share of [line.prefix,line.batch]) {
+        if (!/^\d{1,3}$/.test(share) || Number(share)>100)
+          throw new Error("Enter whole percentages from 0 to 100.");
+      }
+      return {cost: estimate(line), error: null};
+    } catch (error) {
+      return {cost: null, error: (error as Error).message};
+    }
+  });
+  const inputCost = rows.reduce((sum,row)=>sum+(row.cost?.inputCost ?? 0),0);
+  const outputCost = rows.reduce((sum,row)=>sum+(row.cost?.outputCost ?? 0),0);
+  const total = rows.some(row=>row.error) ? null :
+    {inputCost,outputCost,monthly:inputCost+outputCost};
+  return {rows,total};
+}

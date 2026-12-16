@@ -9,3 +9,7 @@ Use Node 22.18 and npm. Run `npm ci`, then `npm run dev` and visit http://localh
 ## Verification
 
 Run `npm run lint`, `npm run typecheck` and `npm test`. The example uses 100,000 calls with 2,000 input and 500 output tokens each. Claude Sonnet 4.6 should cost $600 for input and $750 for output. See [rates](PRICING_SOURCES.md).
+
+## Multiple workloads
+
+Add or duplicate up to ten workloads. Select a workload to edit it or compare prices for that line. The total covers all valid lines and is withheld while any line is incomplete. Drafts and one snapshot are stored in this browser. Task, quality, repeated prefix and delay tolerance are recorded for future optimization. The current estimate uses standard rates.

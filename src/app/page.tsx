@@ -1,46 +1,45 @@
 "use client";
 import {useEffect, useState} from "react";
-import {estimate, example, models, sources, providers, checked, type Workload} from "../engine/baseline";
+import {estimate, sample, tasks, qualities, limit, restoreDraft, summarize, models, sources, providers, checked, type Draft} from "../engine/baseline";
 
 const key = "tokentrim-v1";
 function usd(n:number) {
   return n > 0 && n < .01 ? "<$0.01" : n.toLocaleString("en-US",{style:"currency",currency:"USD"});
 }
-function restore(value:string|null) {
-  if (!value) return example;
-  const line = JSON.parse(value);
-  estimate(line);
-  return line as Workload;
-}
 export default function Home() {
-  const [line,set] = useState(example);
-  const [saved,save] = useState<Workload|null>(null);
+  const [lines,set] = useState<Draft[]>([sample]);
+  const [active,select] = useState(0);
+  const [saved,save] = useState<Draft[]|null>(null);
   const [status,message] = useState("");
   useEffect(()=>{
     const frame = requestAnimationFrame(()=> {
-    try {
-      set(restore(localStorage.getItem(key)));
-      const report = localStorage.getItem(key+"-report");
-      if(report) save(restore(report));
-    } catch {message("Could not restore local data. Showing the example.");}
+      try {
+        const draft = localStorage.getItem(key);
+        if (draft) set(restoreDraft(draft));
+        const report = localStorage.getItem(key+"-report");
+        if (report) save(restoreDraft(report));
+      } catch {message("Some local data could not be restored.");}
     });
     return () => cancelAnimationFrame(frame);
   },[]);
-  function update(next:Workload){
+  function change(next:Draft[],index:number) {
     set(next);
+    select(index);
     message("");
-    try {
-      estimate(next);
-      localStorage.setItem(key,JSON.stringify(next));
-    } catch { /* Incomplete edits leave the last valid draft intact. */ }
+    try { localStorage.setItem(key,JSON.stringify(next)); }
+    catch { message("Draft changes could not be saved on this device."); }
   }
-  let result, error;
-  try {result=estimate(line);} catch(e){error=(e as Error).message;}
-  const comparison = result ? models.map(model => ({
+  function update(next:Draft) {
+    change(lines.map((item,i)=>i===active ? next : item),active);
+  }
+  const line=lines[active];
+  const {rows,total:result}=summarize(lines);
+  const {error,cost:selected}=rows[active];
+  const comparison = selected ? models.map(model => ({
     model, cost: estimate({...line, model:model.name}).monthly,
   })).sort((a,b)=>a.cost-b.cost) : [];
   const largest = Math.max(...comparison.map(row=>row.cost));
-  const previous = saved && estimate(saved);
+  const previous = saved && summarize(saved).total;
   return <main>
     <header><strong><i aria-hidden="true">◩</i> TokenTrim</strong><nav><a href="#compare">Compare</a><a href="#rates">Pricing</a></nav></header>
     <div className="hero">
@@ -48,9 +47,17 @@ export default function Home() {
       <h1>What does your<br/><em>workload cost?</em></h1>
       <p>Enter your usage once to compare monthly costs across six providers.</p>
     </div>
+    <div className="workloads" role="group" aria-label="Select a workload">
+      {lines.map((item,i)=><button key={i} aria-pressed={i===active} onClick={()=>select(i)}>
+        {i+1} · {item.task} · {rows[i].cost ? usd(rows[i].cost.monthly) : "Needs input"}
+      </button>)}
+      <button disabled={lines.length>=limit} onClick={()=>change([...lines,
+        {...sample,calls:"",input:"",output:""}],lines.length)}>+ Add workload</button>
+    </div>
     <section className="calculator">
       <article>
-        <div className="row"><h2>Your workload</h2><button className="link" onClick={()=>update(example)}>Load example</button></div>
+        <div className="row"><h2>Workload {active+1}</h2>
+          <button className="link" onClick={()=>{if(confirm("Replace this workload with the example?")) update(sample);}}>Load example</button></div>
         <label>Provider and model<select value={line.model} onChange={e=>update({...line,model:e.target.value})}>
           {providers.map(provider=><optgroup key={provider} label={provider}>
             {models.filter(m=>m.provider===provider).map(m=><option key={m.name} value={m.name}>{provider} · {m.name}</option>)}
@@ -61,6 +68,24 @@ export default function Home() {
           <input inputMode="numeric" maxLength={10} value={line[field]} onChange={e=>update({...line,[field]:e.target.value})}/>
         </label>)}
         </div>
+        <label>Task type<select value={line.task} onChange={e=>update({...line,task:e.target.value})}>
+          {tasks.map(t=><option key={t}>{t}</option>)}
+        </select></label>
+        <label>Quality requirement<select value={line.quality} onChange={e=>update({...line,quality:e.target.value})}>
+          {qualities.map(q=><option key={q}>{q}</option>)}
+        </select></label>
+        {(["prefix","batch"] as const).map(field=>{
+          const title=field==="prefix"?"Input tokens in a repeated prefix":"Calls that can wait 24 hours";
+          return <div key={field} className="share">
+            <label htmlFor={field}>{title} (%)</label>
+            <div className="row">
+              <input type="range" aria-label={title+" slider"} min="0" max="100"
+                value={Number(line[field]) || 0} onChange={e=>update({...line,[field]:e.target.value})}/>
+              <input id={field} inputMode="numeric" maxLength={3} value={line[field]}
+                onChange={e=>update({...line,[field]:e.target.value})}/>
+            </div>
+          </div>;
+        })}
         <details>
           <summary>DeepSeek peak traffic · {line.peak ?? "100"}%</summary>
           <label>Calls during peak hours (%)
@@ -69,9 +94,16 @@ export default function Home() {
           <p>Weekdays 01:00–04:00 and 06:00–10:00 UTC except Chinese public holidays. Other calls cost half as much. Default assumes peak pricing.</p>
         </details>
         {error && <p role="alert">{error}</p>}
+        <div className="row">
+          <button className="link" disabled={lines.length>=limit}
+            onClick={()=>change([...lines,{...line}],lines.length)}>Duplicate</button>
+          <button className="link" disabled={lines.length===1} onClick={()=>{
+            if(confirm("Remove this workload?")) change(lines.filter((_,i)=>i!==active),Math.max(0,active-1));
+          }}>Remove</button>
+        </div>
       </article>
       <aside aria-live="polite">
-        <small>MONTHLY ESTIMATE · USD</small>
+        <small>MONTHLY ESTIMATE · USD · ALL WORKLOADS</small>
         <b>{result ? usd(result.monthly) : "—"}</b>
         {result && <>
           <div className="bar"><div style={{width:100*result.inputCost/result.monthly+"%"}}/></div>
@@ -79,32 +111,36 @@ export default function Home() {
           <div className="row"><span>Output tokens</span>{usd(result.outputCost)}</div>
           <div className="row annual">Annual estimate <strong>{usd(result.monthly*12)}</strong></div>
         </>}
+        {rows.map((row,i)=><div className="row" key={i}>
+          <span>{i+1} · {lines[i].model}</span>{row.cost ? usd(row.cost.monthly) : "Needs input"}
+        </div>)}
+        <p>Standard rates only. Task, quality, repeated prefixes and delay tolerance are saved for optimisation. No discounts applied.</p>
         <button disabled={!result} onClick={()=>{
           try {
-            localStorage.setItem(key+"-report",JSON.stringify(line));
-            save(line); message("Snapshot saved in this browser.");
+            localStorage.setItem(key+"-report",JSON.stringify(lines));
+            save(lines); message("Snapshot saved in this browser.");
           } catch {message("Browser storage unavailable.");}
         }}>Save local snapshot ↓</button>
       </aside>
     </section>
     <p role="status">{status}</p>
     {previous && saved && <div className="row snapshot">
-      <span>Saved · {saved.model} · {usd(previous.monthly)}/mo</span>
-      <button className="link" onClick={()=>update(saved)}>Restore inputs</button>
+      <span>Saved · {saved.length} workload(s) · {usd(previous.monthly)}/mo</span>
+      <button className="link" onClick={()=>{if(confirm("Replace all workloads with the saved snapshot?")) change(saved,0);}}>Restore inputs</button>
     </div>}
     <section id="compare" aria-labelledby="comparison">
       <small>MODEL COMPARISON</small>
-      <h2 id="comparison">Same traffic, different prices</h2>
-      <p>Standard monthly rates for identical token counts. Quality and token usage may vary by model.</p>
-      {result ? comparison.map(({model,cost}) => {
+      <h2 id="comparison">Workload {active+1} · {line.task}</h2>
+      <p>Choose a model to update only this workload. Prices use identical token counts. Quality and token usage may vary by model.</p>
+      {selected ? comparison.map(({model,cost}) => {
         const current = line.model === model.name;
-        const difference = Math.abs(cost - result.monthly);
+        const difference = Math.abs(cost - selected.monthly);
         return <button key={model.name} className="option" aria-pressed={current}
           onClick={()=>update({...line, model:model.name})}>
           <strong>{model.name}<br/><small>{model.provider}</small></strong>
           <span className="meter" aria-hidden="true"><span style={{width:100*cost/largest+"%"}}/></span>
           <strong>{usd(cost)}</strong>
-          <span>{current ? "Selected" : difference === 0 ? "Same cost" : usd(difference) + (cost < result.monthly ? " less" : " more")}</span>
+          <span>{current ? "Selected" : difference === 0 ? "Same cost" : usd(difference) + (cost < selected.monthly ? " less" : " more")}</span>
         </button>;
       }) : <p>Complete the workload above to compare costs.</p>}
     </section>

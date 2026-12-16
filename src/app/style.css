@@ -59,3 +59,12 @@ em{font-family:Georgia,serif;color:#067663;font-weight:400}
 article details{margin-top:18px;padding:14px 0 0}
 .option small{font-size:11px;letter-spacing:.5px}
 #rates>div{margin:20px 0}
+.workloads{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.workloads button{width:auto;font-size:14px;padding:12px}
+.workloads button[aria-pressed]{border:1px solid #bccfc8;background:white}
+.workloads button[aria-pressed=true]{background:#103b37;color:white}
+.share input[type=range]{accent-color:#007561;min-width:0;padding:0}
+.share input:last-child{width:78px;flex-shrink:0;text-align:center}
+aside p{color:#d7e8e3;font-size:14px;margin:24px 0}
+aside .row{flex-wrap:wrap}
+.inputs label{min-width:0}

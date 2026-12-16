@@ -14,3 +14,11 @@ The same command runs tests/catalog.test.mjs.
 7. DeepSeek peak share and invalid percentage handling.
 8. Claude Haiku 5.5 long-prompt boundary.
 9. Pricing documentation matches the catalog. Regenerate using `node --experimental-strip-types scripts/pricing.mjs > PRICING_SOURCES.md`.
+
+The same command runs tests/workloads.test.mjs.
+
+10. Multiple model totals without hypothetical discounts.
+11. Incomplete draft recovery and prevention of partial totals.
+12. Original single-workload migration.
+13. Percentage and choice validation.
+14. Corrupted storage and workload count limits.
