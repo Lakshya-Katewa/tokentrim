@@ -1,12 +1,48 @@
-export const source = "https://platform.claude.com/docs/en/about-claude/pricing";
 export const checked = "2026-12-16";
-export const models = [
-  { name: "Claude Opus 5", input: 5, output: 25 },
-  { name: "Claude Sonnet 4.6", input: 3, output: 15 },
-  { name: "Claude Haiku 4.5", input: 1, output: 5 },
+export const sources = {
+  Anthropic: "https://platform.claude.com/docs/en/about-claude/pricing",
+  OpenAI: "https://developers.openai.com/api/docs/pricing",
+  Google: "https://ai.google.dev/gemini-api/docs/pricing",
+  Mistral: "https://docs.mistral.ai/inference/pricing",
+  DeepSeek: "https://api-docs.deepseek.com/quick_start/pricing/",
+  Together: "https://www.together.ai/pricing",
+};
+
+type Model = {
+  provider: keyof typeof sources;
+  name: string;
+  input: number;
+  output: number;
+  longPrompt?: { above: number; input: number; output: number };
+};
+
+export const providers = Object.keys(sources) as Array<keyof typeof sources>;
+export const models: Model[] = [
+  { provider: "Anthropic", name: "Claude Opus 5", input: 5, output: 25 },
+  { provider: "Anthropic", name: "Claude Sonnet 4.6", input: 3, output: 15 },
+  { provider: "Anthropic", name: "Claude Haiku 4.5", input: 1, output: 5 },
+  { provider: "Anthropic", name: "Claude Fable 5.2", input: 8, output: 40 },
+  { provider: "Anthropic", name: "Claude Sonnet 5.5", input: 2, output: 10 },
+  { provider: "Anthropic", name: "Claude Haiku 5.5", input: 0.1, output: 0.5,
+    longPrompt: { above: 100000, input: 0.5, output: 2.5 } },
+  { provider: "OpenAI", name: "gpt-6.3-astra", input: 8, output: 40 },
+  { provider: "OpenAI", name: "gpt-6.2-sol", input: 2, output: 10 },
+  { provider: "OpenAI", name: "gpt-6.1-terra", input: 1, output: 5 },
+  { provider: "OpenAI", name: "gpt-6-luna", input: 0.1, output: 0.5 },
+  { provider: "Google", name: "Gemini 4 Carbon", input: 4, output: 20 },
+  { provider: "Google", name: "Gemini 4 Neon", input: 3, output: 15 },
+  { provider: "Google", name: "Gemini 3.5 Flash-Lite", input: 0.3, output: 2.5 },
+  { provider: "Mistral", name: "Mistral Large 4", input: 0.7, output: 2.1 },
+  { provider: "Mistral", name: "Mistral Small 4", input: 0.15, output: 0.6 },
+  { provider: "Mistral", name: "Ministral 3 (3B)", input: 0.1, output: 0.1 },
+  { provider: "DeepSeek", name: "deepseek-v4-pro", input: 1.32, output: 3.96 },
+  { provider: "DeepSeek", name: "deepseek-flash", input: 0.3, output: 1.2 },
+  { provider: "Together", name: "Kimi K3.1 Pro", input: 2, output: 10 },
+  { provider: "Together", name: "Muse Spark Open 816B A42B", input: 1.25, output: 4.25 },
+  { provider: "Together", name: "Qwen3.5 9B", input: 0.17, output: 0.25 },
 ];
 
-export type Workload = { model: string; calls: string; input: string; output: string };
+export type Workload = { model: string; peak?: string; calls: string; input: string; output: string };
 export const example: Workload = {
   model: models[1].name, calls: "100000", input: "2000", output: "500",
 };
@@ -21,7 +57,12 @@ export function estimate(line: Workload) {
   if (+calls < 1 || +calls > 1e9) throw new Error("Enter 1 to 1 billion monthly calls.");
   if (+input + +output < 1 || +input + +output > 200000)
     throw new Error("Use 1 to 200,000 combined tokens for this standard-rate estimate.");
-  const inputCost = +calls * +input * model.input / 1e6;
-  const outputCost = +calls * +output * model.output / 1e6;
+  const peak = line.peak ?? "100";
+  if (!/^\d{1,3}$/.test(peak) || +peak > 100)
+    throw new Error("Enter a peak share from 0 to 100.");
+  const factor = model.provider === "DeepSeek" ? (1 + Number(peak)/100)/2 : 1;
+  const rate = model.longPrompt && +input > model.longPrompt.above ? model.longPrompt : model;
+  const inputCost = +calls * +input * rate.input * factor / 1e6;
+  const outputCost = +calls * +output * rate.output * factor / 1e6;
   return { inputCost, outputCost, monthly: inputCost + outputCost, model };
 }

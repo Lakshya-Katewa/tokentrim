@@ -1,6 +1,6 @@
 "use client";
 import {useEffect, useState} from "react";
-import {estimate, example, models, source, checked, type Workload} from "../engine/baseline";
+import {estimate, example, models, sources, providers, checked, type Workload} from "../engine/baseline";
 
 const key = "tokentrim-v1";
 function usd(n:number) {
@@ -36,25 +36,38 @@ export default function Home() {
   }
   let result, error;
   try {result=estimate(line);} catch(e){error=(e as Error).message;}
+  const comparison = result ? models.map(model => ({
+    model, cost: estimate({...line, model:model.name}).monthly,
+  })).sort((a,b)=>a.cost-b.cost) : [];
+  const largest = Math.max(...comparison.map(row=>row.cost));
   const previous = saved && estimate(saved);
   return <main>
     <header><strong><i aria-hidden="true">◩</i> TokenTrim</strong><nav><a href="#compare">Compare</a><a href="#rates">Pricing</a></nav></header>
     <div className="hero">
       <small>LLM COST CALCULATOR</small>
       <h1>What does your<br/><em>workload cost?</em></h1>
-      <p>Enter your usage once to compare monthly costs across three Claude models.</p>
+      <p>Enter your usage once to compare monthly costs across six providers.</p>
     </div>
     <section className="calculator">
       <article>
         <div className="row"><h2>Your workload</h2><button className="link" onClick={()=>update(example)}>Load example</button></div>
-        <label>Anthropic model<select value={line.model} onChange={e=>update({...line,model:e.target.value})}>
-          {models.map(m=><option key={m.name}>{m.name}</option>)}</select></label>
+        <label>Provider and model<select value={line.model} onChange={e=>update({...line,model:e.target.value})}>
+          {providers.map(provider=><optgroup key={provider} label={provider}>
+            {models.filter(m=>m.provider===provider).map(m=><option key={m.name} value={m.name}>{provider} · {m.name}</option>)}
+          </optgroup>)}</select></label>
         <div className="inputs">
         {(["calls","input","output"] as const).map((field,i)=><label key={field}>
           {["Monthly API calls","Input tokens / call","Output tokens / call"][i]}
           <input inputMode="numeric" maxLength={10} value={line[field]} onChange={e=>update({...line,[field]:e.target.value})}/>
         </label>)}
         </div>
+        <details>
+          <summary>DeepSeek peak traffic · {line.peak ?? "100"}%</summary>
+          <label>Calls during peak hours (%)
+            <input inputMode="numeric" maxLength={3} value={line.peak ?? "100"} onChange={e=>update({...line,peak:e.target.value})}/>
+          </label>
+          <p>Weekdays 01:00–04:00 and 06:00–10:00 UTC except Chinese public holidays. Other calls cost half as much. Default assumes peak pricing.</p>
+        </details>
         {error && <p role="alert">{error}</p>}
       </article>
       <aside aria-live="polite">
@@ -83,25 +96,31 @@ export default function Home() {
       <small>MODEL COMPARISON</small>
       <h2 id="comparison">Same traffic, different prices</h2>
       <p>Standard monthly rates for identical token counts. Quality and token usage may vary by model.</p>
-      {result ? models.map(model => {
-        const cost = estimate({...line, model:model.name}).monthly;
+      {result ? comparison.map(({model,cost}) => {
         const current = line.model === model.name;
         const difference = Math.abs(cost - result.monthly);
         return <button key={model.name} className="option" aria-pressed={current}
           onClick={()=>update({...line, model:model.name})}>
-          <strong>{model.name}</strong>
-          <span className="meter" aria-hidden="true"><span style={{width:100*cost/estimate({...line,model:models[0].name}).monthly+"%"}}/></span>
+          <strong>{model.name}<br/><small>{model.provider}</small></strong>
+          <span className="meter" aria-hidden="true"><span style={{width:100*cost/largest+"%"}}/></span>
           <strong>{usd(cost)}</strong>
-          <span>{current ? "Selected" : usd(difference) + (cost < result.monthly ? " less" : " more")}</span>
+          <span>{current ? "Selected" : difference === 0 ? "Same cost" : usd(difference) + (cost < result.monthly ? " less" : " more")}</span>
         </button>;
       }) : <p>Complete the workload above to compare costs.</p>}
     </section>
     <details id="rates" open>
       <summary>Standard rates per million tokens</summary>
-      {models.map(m=><div className="row" key={m.name}>{m.name}<span>${m.input} input · ${m.output} output</span></div>)}
+      <p>Checked {checked}. DeepSeek shows peak rates. Off-peak rates are 50% lower.</p>
+      {providers.map(provider=><div key={provider}>
+        <a href={sources[provider]}>{provider} pricing ↗</a>
+        {models.filter(m=>m.provider===provider).map(m=><div key={m.name}>
+          <div className="row">{m.name}<span>${m.input} input · ${m.output} output</span></div>
+          {m.longPrompt && <p>Above {m.longPrompt.above} input tokens: ${m.longPrompt.input} input · ${m.longPrompt.output} output</p>}
+        </div>)}
+      </div>)}
       <p>Calls × (input tokens × input rate + output tokens × output rate) ÷ 1,000,000.</p>
       <p>Text only. Excludes caching, batch discounts, tools and taxes. Check model limits separately.</p>
-      <a href={source}>Anthropic pricing ↗</a> · Checked {checked}
+
     </details>
   </main>;
 }

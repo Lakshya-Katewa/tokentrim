@@ -56,3 +56,6 @@ em{font-family:Georgia,serif;color:#067663;font-weight:400}
   nav{gap:10px}
   header strong{font-size:18px}
 }
+article details{margin-top:18px;padding:14px 0 0}
+.option small{font-size:11px;letter-spacing:.5px}
+#rates>div{margin:20px 0}

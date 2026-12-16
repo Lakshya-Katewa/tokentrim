@@ -1,6 +1,6 @@
 # TokenTrim
 
-TokenTrim helps developers estimate the monthly cost of language model calls. The first working version compares standard Claude text rates and saves a local workload snapshot for later review.
+TokenTrim helps developers estimate the monthly cost of language model calls. The first working version compares standard text rates across six providers and saves a local workload snapshot for later review.
 
 ## Local setup
 
