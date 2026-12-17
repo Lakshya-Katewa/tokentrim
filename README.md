@@ -15,3 +15,7 @@ Run `npm run lint`, `npm run typecheck` and `npm test`. The example uses 100,000
 ## Multiple workloads
 
 Add or duplicate up to ten workloads. Select a workload to edit it or compare prices for that line. The total covers all valid lines and is withheld while any line is incomplete. Drafts and one snapshot are stored in this browser. Task, quality, repeated prefix and delay tolerance are recorded for future optimization. The current estimate uses standard rates.
+
+## Calculator previews
+
+[Desktop calculator](docs/calculator.png) · [Mobile layout](docs/mobile.png)

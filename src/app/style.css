@@ -68,3 +68,30 @@ article details{margin-top:18px;padding:14px 0 0}
 aside p{color:#d7e8e3;font-size:14px;margin:24px 0}
 aside .row{flex-wrap:wrap}
 .inputs label{min-width:0}
+header strong{display:flex;gap:9px;align-items:center}
+header i{display:inline-block;width:34px;height:34px;background:url(/icon.svg) center/contain no-repeat}
+.hero{display:grid;grid-template-columns:1.6fr 1fr;align-items:center;gap:6%;margin:54px 0}
+.hero p{max-width:430px;font-size:17px}
+.cta{display:inline-block;background:#103b37;color:white;text-decoration:none;padding:15px 21px;border-radius:10px;margin-top:6px}
+.cta:hover{background:#006859}
+.receipt{position:relative;background:white;border:1px solid #bfcfc3;padding:30px;border-radius:18px;box-shadow:8px 8px #cdeec4,16px 16px #dce6db;transform:rotate(2deg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.receipt h2{margin:8px 0 20px}
+.receipt .row{margin:10px 0;flex-wrap:wrap}
+.subtotal{border-top:2px dashed #d7ded6;padding-top:16px}
+.subtotal strong{color:#006859;font-size:22px}
+#calculator,#faq,#rates{scroll-margin:20px}
+#calculator{padding-top:26px;border-top:1px solid #d7ded6}
+.privacy,footer{font-size:14px;color:#4c615c}
+#faq h2{font-size:26px;margin:30px 0 20px}
+#faq summary{font-size:16px;margin:0}
+#faq details[open] summary{margin-bottom:14px}
+footer{padding-top:32px;border-top:1px solid #d7ded6}
+@media(max-width:740px){
+  .hero{display:block;margin:32px 0}
+  .receipt{display:none}
+  .hero h1{font-size:clamp(36px,10vw,52px)}
+  header i{width:26px;height:26px}
+  header strong{gap:5px}
+  nav a{font-size:13px}
+  header{gap:4px}
+}

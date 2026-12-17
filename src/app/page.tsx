@@ -41,12 +41,30 @@ export default function Home() {
   const largest = Math.max(...comparison.map(row=>row.cost));
   const previous = saved && summarize(saved).total;
   return <main>
-    <header><strong><i aria-hidden="true">◩</i> TokenTrim</strong><nav><a href="#compare">Compare</a><a href="#rates">Pricing</a></nav></header>
+    <header><strong><i aria-hidden="true"/> TokenTrim</strong><nav><a href="#compare">Compare</a><a href="#rates">Pricing</a><a href="#faq">FAQ</a></nav></header>
     <div className="hero">
-      <small>LLM COST CALCULATOR</small>
-      <h1>What does your<br/><em>workload cost?</em></h1>
-      <p>Enter your usage once to compare monthly costs across six providers.</p>
+      <div>
+        <small>FREE LLM COST CALCULATOR</small>
+        <h1>See where your<br/><em>API budget goes.</em></h1>
+        <p>Compare monthly token costs across six providers using your own traffic. No account required.</p>
+        <a className="cta" href="#calculator">Calculate my costs ↓</a>
+      </div>
+      <div className="receipt">
+        <small>LIVE · WORKLOAD {active+1}</small>
+        <h2>{line.model}</h2>
+        {selected ? <>
+          <div className="row">Input <strong>{usd(selected.inputCost)}</strong></div>
+          <div className="row">Output <strong>{usd(selected.outputCost)}</strong></div>
+          <div className="row subtotal">Monthly <strong>{usd(selected.monthly)}</strong></div>
+        </> : <p>Complete the fields below for a price.</p>}
+      </div>
     </div>
+    <div id="calculator" className="row">
+      <h2>Your workloads</h2><small>{models.length} MODELS · {providers.length} PROVIDERS</small>
+    </div>
+    <p>{lines.length===1 && Object.entries(sample).every(([k,v])=>line[k as keyof Draft]===v) && (line.peak??"100")==="100"
+      ? "Example data. Replace the numbers with your own monthly usage."
+      : "Select a workload to edit. The estimate combines all workloads."}</p>
     <div className="workloads" role="group" aria-label="Select a workload">
       {lines.map((item,i)=><button key={i} aria-pressed={i===active} onClick={()=>select(i)}>
         {i+1} · {item.task} · {rows[i].cost ? usd(rows[i].cost.monthly) : "Needs input"}
@@ -128,6 +146,17 @@ export default function Home() {
       <span>Saved · {saved.length} workload(s) · {usd(previous.monthly)}/mo</span>
       <button className="link" onClick={()=>{if(confirm("Replace all workloads with the saved snapshot?")) change(saved,0);}}>Restore inputs</button>
     </div>}
+    <div className="row privacy">
+      Drafts and snapshots stay in this browser.
+      <button className="link" onClick={()=>{
+        if(!confirm("Delete the local draft and saved snapshot?")) return;
+        try {
+          localStorage.removeItem(key);
+          localStorage.removeItem(key+"-report");
+          set([sample]); select(0); save(null); message("Local data cleared. Showing the example.");
+        } catch {message("Browser storage could not be cleared.");}
+      }}>Clear local data</button>
+    </div>
     <section id="compare" aria-labelledby="comparison">
       <small>MODEL COMPARISON</small>
       <h2 id="comparison">Workload {active+1} · {line.task}</h2>
@@ -158,5 +187,14 @@ export default function Home() {
       <p>Text only. Excludes caching, batch discounts, tools and taxes. Check model limits separately.</p>
 
     </details>
+    <section id="faq">
+      <h2>Frequently asked questions</h2>
+      <details><summary>Is my data stored?</summary>Drafts and saved snapshots stay in local browser storage. Use Clear local data to remove both on this device.</details>
+      <details><summary>How accurate is this?</summary>We multiply average token counts by published text rates. Actual bills can vary with tokenization, context length, discounts, tools and taxes.</details>
+      <details><summary>What counts as one call?</summary>Count each billable model request. One chat or agent run can make several calls.</details>
+      <details><summary>Where can I find token counts?</summary>Divide your monthly input and output token totals by the number of requests for that model. Use billed output including reasoning tokens when applicable.</details>
+      <details><summary>Will a cheaper model work as well?</summary>Price alone cannot tell you. Test representative requests and compare accuracy, speed and failure rates before switching.</details>
+    </section>
+    <footer className="row">TokenTrim · Built for Meterline <a href="#calculator">Back to calculator ↑</a></footer>
   </main>;
 }
