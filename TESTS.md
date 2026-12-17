@@ -26,3 +26,7 @@ The same command runs tests/workloads.test.mjs.
 ## Deployment smoke check
 
 Run `node scripts/check-live.mjs` or select **Check public calculator** in GitHub Actions and run the workflow on main. The check requests the public Vercel URL without cookies, rejects unexpected redirects and checks the initial calculator content, six provider groups and $1,350 sample. After a production build, use `node scripts/check-live.mjs --local` to check the generated HTML offline. Neither check exercises interactive browser controls.
+
+## Chrome checks on 2026-12-17
+
+Checked the production build and public deployment in temporary Chrome profiles. Confirmed no horizontal page overflow at 320, 390, 768 and 1440 CSS pixels. On desktop, duplicate the sample to get $2,700. Set the duplicate to 50,000 calls, save and reload to get $2,025. Add an incomplete workload to suppress the total. Restore the saved snapshot and clear local data to return to the $1,350 sample.
