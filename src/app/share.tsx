@@ -1,5 +1,6 @@
 "use client";
 import {useRef,useState} from "react";
+import {LeadForm} from "./lead-form";
 import {reportInput} from "../contracts/report";
 import {restoreDraft,type Draft} from "../engine/baseline";
 import {usd} from "./money";
@@ -23,7 +24,7 @@ export function Share({lines}:{lines:Draft[]}) {
   const token=useRef("");
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
-  const [report,save]=useState<{url:string;annual:number}>();
+  const [report,save]=useState<{url:string;annual:number;id:string;saved:number}>();
   async function create() {
     if(busy) return;
     setBusy(true);
@@ -49,6 +50,7 @@ export function Share({lines}:{lines:Draft[]}) {
     {report ? <>
       <a href={report.url}>Open report · {usd(report.annual)} estimated annual savings ↗</a>
       <LinkActions url={report.url}/>
+      <LeadForm reportId={report.id} saved={report.saved}/>
     </> : <button disabled={busy} onClick={create}>{busy?"Creating report…":"Create shareable report"}</button>}
     {error && <p role="alert">{error}</p>}
   </section>;

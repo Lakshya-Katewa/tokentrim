@@ -163,3 +163,15 @@ Run `npm test` for tests/reports.test.mjs.
 91. Validate report output across the catalog including retained routing scenarios.
 
 Check a synthetic public link in an anonymous browser at 320, 390, 768 and 1440 pixels. Verify the stored baseline, noindex, no private markers, 1200 × 630 PNG and explicit draft replacement.
+
+Run `npm test` for tests/leads.test.mjs using an injected transport. No live mail is sent.
+
+92. Keep exactly $50 and $1,000 in the standard tier.
+93. Reject header injection, invalid optional fields and missing consent.
+94. Suppress mail and storage without an enabled sender.
+95. Check the fixed email body, destination, provider key and acceptance record.
+96. Suppress duplicate, throttled, missing and conflicting requests.
+97. Record follow-up independently with matching savings and explicit permission.
+98. Distinguish retryable failures, rejection and ambiguous acceptance.
+
+The PostgreSQL CI fixture races twelve requests for one delivery, checks restricted RPC access, retries and recorded consent. In Chrome intercept /api/leads for GET and POST. Verify the retry uses the same UUID, unchecked consent blocks callback submission, the request acknowledgement avoids promising a meeting and browser storage excludes the email address.

@@ -10,7 +10,7 @@ const sql = async query => (await exec("psql",[
 ])).stdout.trim();
 
 await sql("create role anon; create role authenticated; create role service_role bypassrls;");
-for (const file of ["202612180001_initial","202612180002_usage_gate"]) {
+for (const file of ["202612180001_initial","202612180002_usage_gate","202612180003_lead_delivery"]) {
   await sql(await readFile("supabase/migrations/"+file+".sql","utf8"));
 }
 const call=(action,ip,id="gen_random_uuid()",recipient=ip,model="gemini-3.1-flash-lite")=>
@@ -46,3 +46,25 @@ for(let i=0;i<3;i++) assert.equal(await call("leads",i,undefined,"same"),"allowe
 assert.equal(await call("leads",99,undefined,"same"),"rate");
 assert.equal(await call("reports",1),"allowed");
 console.log("Postgres gate passed: 25 contenders, one reservation, 24 denials, $4.44 held.");
+
+const reportId="10000000-0000-4000-8000-000000000002";
+await sql("insert into public.reports(id,engine_version,catalog_version,snapshot) values('"+reportId+"','1','1','{}')");
+const lead=(action="reserve",patch={},key=id)=>sql(`set role service_role;select public.lead_delivery('${action}',${key},'${JSON.stringify({
+  reportId,email:"test@example.test",intent:"report",consent:false,...patch})}'::jsonb)`);
+for(const role of ["anon","authenticated"])
+  assert.equal(await sql(`select has_function_privilege('${role}','public.lead_delivery(text,uuid,jsonb)','execute')`),"f");
+assert.equal(await lead("probe"),"leads_v1");
+const race=await Promise.all(Array.from({length:12},()=>lead()));
+assert.equal(race.filter(x=>x==="send").length,1);
+assert.equal(await sql("select count(*) from public.leads"),"1");
+assert.equal(await sql("select count(*) from public.deliveries"),"1");
+assert.equal(await lead("reserve",{email:"another@example.test"}),"conflict");
+assert.equal(await lead("retryable"),"retryable");
+assert.equal(await lead(),"send");
+assert.equal(await lead("accepted",{messageId:reportId}),"accepted");
+assert.equal(await lead(),"accepted");
+assert.equal(await lead("reserve",{intent:"callback"},"gen_random_uuid()"),"invalid");
+assert.equal(await lead("reserve",{intent:"callback",consent:true},"gen_random_uuid()"),"recorded");
+assert.equal(await sql("select count(*) from public.leads where consent_at is not null"),"1");
+assert.equal(await sql("select count(*) from public.deliveries"),"1");
+console.log("Lead gate passed: one send for 12 concurrent requests, isolated consent and idempotent retry.");

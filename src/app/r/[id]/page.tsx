@@ -1,3 +1,4 @@
+import {LeadForm} from "../../lead-form";
 import Link from "next/link";
 import {cache} from "react";
 import {notFound} from "next/navigation";
@@ -53,6 +54,7 @@ export default async function Report({params}:Props) {
       <Reuse lines={lines}/>
       <h2>Anyone with this link can view the report</h2>
       <LinkActions url={url}/>
+      <LeadForm reportId={(await params).id} saved={plan.saved}/>
     </section>
   </main>;
 }

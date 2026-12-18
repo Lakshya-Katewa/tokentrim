@@ -73,3 +73,13 @@ The RPC serializes reservations in PostgreSQL. It retains AI request IDs to prev
 Choose Create shareable report to publish structured inputs and server-computed estimates. Anyone with the URL can view the report. Clearing browser data does not remove published reports. The API accepts only versioned workloads and a random request UUID. Its SHA-256 digest, scoped to report v1 and formatted as a UUID, supplies the existing table's primary key. Concurrent retries reuse one row. The normalized inputs and catalog are compared on conflict. A fresh action after editing produces a new link.
 
 Production needs APP_URL set to the canonical HTTPS origin, SUPABASE_URL, SUPABASE_SECRET_KEY and RATE_LIMIT_SECRET in Vercel. Apply the initial and usage gate migrations. No further migration is necessary. The report renderer reads only created_at and snapshot. Preserve the v1 decoder when adding versions. The server returns noindex metadata and generates the social preview from stored savings. To remove a published report an administrator must handle deletion in Supabase, including any dependent records.
+
+### Private contact requests
+
+Run `supabase/migrations/202612180003_lead_delivery.sql` once after the usage gate. Check with `node scripts/check-supabase.mjs --tables --gate --leads`. The probe creates no lead. Reload the report after applying the migration.
+
+The form uses the saved monthly savings before any contract discount. Above $1,000 it offers a Meterline callback request. Below $50 it records price-drop interest. Both require separate, explicit permission. Neither schedules a meeting or runs an alert service. Contact data remains separate from the public report.
+
+Keep MAIL_ENABLED=false until a verified sender domain and approved testing inbox are available. Set MAIL_FROM to a bare verified email address and RESEND_API_KEY to a server-only sending key. Public mail rejects resend.dev. To enable delivery set MAIL_ENABLED=true and redeploy. Test with an authorized inbox and verify the link. Resend acceptance does not establish receipt.
+
+A request UUID binds one lead to one payload. A report reservation inserts the lead and delivery together. Transient failures permit up to three explicit attempts within 23 hours using the [same Resend key](https://resend.com/docs/dashboard/emails/idempotency-keys). Quotas also apply to retries. A timeout or an unconfirmed status write leaves a pending record. Check the provider activity before reconciling manually. Do not resend ambiguous submissions. A newly submitted form with a fresh UUID is a new request.

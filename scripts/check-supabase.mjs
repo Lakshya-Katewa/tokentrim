@@ -74,3 +74,22 @@ if (!process.exitCode && process.argv.includes("--gate")) {
     process.exitCode = 1;
   }
 }
+
+if (!process.exitCode && process.argv.includes("--leads")) {
+  const publicKey=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  try {
+    if(!publicKey?.startsWith("sb_publishable_")) throw Error();
+    const probe=apikey=>fetch(new URL("/rest/v1/rpc/lead_delivery",url),{
+      method:"POST",redirect:"error",signal:AbortSignal.timeout(10000),
+      headers:{apikey,"Content-Type":"application/json"},
+      body:JSON.stringify({p_action:"probe",p_id:null,p_data:{}})
+    });
+    const [server,client]=await Promise.all([probe(key),probe(publicKey)]);
+    console.log("Lead gate server",server.status,"anonymous",client.status);
+    if(!server.ok || await server.json()!=="leads_v1" || ![401,403,404].includes(client.status))
+      throw Error();
+  } catch {
+    console.error("Check migration 202612180003 and its grants.");
+    process.exitCode=1;
+  }
+}
