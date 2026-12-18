@@ -23,3 +23,7 @@ Add or duplicate up to ten workloads. Select a workload to edit it or compare pr
 ## Service configuration
 
 The baseline calculator works without external credentials. For planned integrations, copy `.env.example` to `.env.local` only if the latter does not already exist. Set the Supabase project URL and backend-only service key, Resend key and verified sender, and a dedicated inference key and model. Keep AI disabled until spending controls are verified. Generate a separate random 32-byte rate-limit secret per environment. Set production values privately in Vercel. Never commit real credentials.
+
+### Supabase setup
+
+Run `supabase/migrations/202612180001_initial.sql` once in the project's SQL Editor. The migration creates four new tables in a transaction. It does not replace existing tables. Only backend routes should use SUPABASE_SECRET_KEY. Run `node scripts/check-supabase.mjs` for connectivity or add `--tables` to check server access and anonymous denial using NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. The checks do not read stored rows.
