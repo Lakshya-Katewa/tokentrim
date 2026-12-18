@@ -8,13 +8,16 @@ import {usd} from "../../money";
 
 type Props={params:Promise<{id:string}>};
 const get=cache(async(id:string)=>{
-  const record=await readReport(id);
-  if(!record) notFound();
+  const record=await readReport(id).catch(()=>undefined);
+  if(record===null) notFound();
+  if(!record || !URL.canParse(process.env.APP_URL??"")) return null;
   return {...record,url:new URL("/r/"+id,process.env.APP_URL).href};
 });
 
 export async function generateMetadata({params}:Props) {
-  const {url,snapshot}=await get((await params).id);
+  const report=await get((await params).id);
+  if(!report) return {title:"Report temporarily unavailable · TokenTrim",robots:{index:false,follow:false}};
+  const {url,snapshot}=report;
   const title=usd(snapshot.plan.annual)+" estimated annual savings · TokenTrim";
   const description="Monthly API costs and model recommendations for "+snapshot.lines.length+" workload(s).";
   const images=[{url:url+"/opengraph-image",width:1200,height:630,alt:title}];
@@ -23,7 +26,13 @@ export async function generateMetadata({params}:Props) {
 }
 
 export default async function Report({params}:Props) {
-  const {url,created_at,snapshot}=await get((await params).id);
+  const report=await get((await params).id);
+  if(!report) return <main>
+    <header><strong>TokenTrim</strong><Link href="/">Open calculator</Link></header>
+    <h1>Report temporarily unavailable</h1>
+    <p>We couldn’t load this estimate. Keep the link and try again later.</p>
+  </main>;
+  const {url,created_at,snapshot}=report;
   const {lines,plan}=snapshot;
   return <main>
     <header><strong>TokenTrim</strong><Link href="/">New estimate ↗</Link></header>

@@ -39,3 +39,5 @@ Ran the local handler against hosted Supabase and Gemini with a synthetic suppor
 **December 18 public reports**
 
 Implemented server-priced report snapshots, retry-safe creation, public pages, social images, copy and reuse. Verified a synthetic $540 report against hosted Supabase and retrieved the same ID on retry. The first social preview failed because the renderer required an explicit flex layout. Fixed it and verified the PNG dimensions, four widths and input reuse against a local production build. All 91 tests passed.
+
+**Deployment check** The first production report request returned 503. Both the public page and image returned 500. The local production build succeeded with the same stored report. Vercel CLI is logged out, so production environment values still need verification. Added an unavailable state for report links and a 503 image response during outages.

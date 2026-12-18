@@ -3,7 +3,8 @@ import {readReport} from "../../../../server/reports";
 import {usd} from "../../../money";
 
 export async function GET(_:Request,{params}:{params:Promise<{id:string}>}) {
-  const record=await readReport((await params).id);
+  const record=await readReport((await params).id).catch(()=>undefined);
+  if(record===undefined) return new Response(null,{status:503});
   if(!record) return new Response(null,{status:404});
   const amount=usd(record.snapshot.plan.annual);
   return new ImageResponse(<div style={{display:"flex",flexDirection:"column",justifyContent:"space-between",
