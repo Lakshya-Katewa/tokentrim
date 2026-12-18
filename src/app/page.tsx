@@ -1,4 +1,5 @@
 "use client";
+import {Intake} from "./intake";
 import {assess} from "../engine/quality";
 import {recommend} from "../engine/recommend";
 import {Recommendations} from "./recommendations";
@@ -9,6 +10,7 @@ import {estimate, selectModel, suggestedEasy, sample, tasks, qualities, limit, r
 
 const key = "tokentrim-v1";
 export default function Home() {
+  const [reviewing,review]=useState(false);
   const [showAll,toggleAll] = useState(false);
   const [lines,set] = useState<Draft[]>([sample]);
   const [active,select] = useState(0);
@@ -49,8 +51,8 @@ export default function Home() {
   const alternatives = result ? recommend(lines) : null;
   const previous = saved && summarize(saved).total;
   return <main>
-    <header><strong><i aria-hidden="true"/> TokenTrim</strong><nav><a href="#recommendations">Plan</a><a href="#compare">Compare</a><a href="#rates">Pricing</a><a href="#faq">FAQ</a></nav></header>
-    <div className="hero">
+    <header><strong><i aria-hidden="true"/> TokenTrim</strong>{!reviewing && <nav><a href="#recommendations">Plan</a><a href="#compare">Compare</a><a href="#rates">Pricing</a><a href="#faq">FAQ</a></nav>}</header>
+    {!reviewing && <div className="hero">
       <div>
         <small>FREE LLM COST CALCULATOR</small>
         <h1>See where your<br/><em>API budget goes.</em></h1>
@@ -66,10 +68,13 @@ export default function Home() {
           <div className="row subtotal">Monthly <strong>{usd(selected.monthly)}</strong></div>
         </> : <p>Complete the fields below for a price.</p>}
       </div>
-    </div>
+    </div>}
     <div id="calculator" className="row">
       <h2>Your workloads</h2><small>{models.length} MODELS · {providers.length} PROVIDERS</small>
     </div>
+    <Intake count={lines.length} onReview={review} apply={(drafts,append)=>
+      change(append?[...lines,...drafts]:drafts,append?lines.length:0)}/>
+    {!reviewing && <>
     <p>{lines.length===1 && Object.entries(sample).every(([k,v])=>line[k as keyof Draft]===v) && (line.peak??"100")==="100" && !(Number(line.easy)||Number(line.hits)) && line.strategy!=="retain"
       ? "Example data. Replace the numbers with your own monthly usage."
       : "Select a workload to edit. The estimate combines all workloads."}</p>
@@ -262,12 +267,13 @@ export default function Home() {
     </details>
     <section id="faq">
       <h2>Frequently asked questions</h2>
-      <details><summary>Is my data stored?</summary>Drafts and saved snapshots stay in local browser storage. Use Clear local data to remove both on this device.</details>
+      <details><summary>Is my data stored?</summary>Manual drafts and snapshots stay in local browser storage. Submitting a description sends text to our server and, when enabled, Google Gemini. We keep request IDs and hashed network identifiers for usage limits. The offline example runs locally. Use Clear local data to remove both on this device.</details>
       <details><summary>How accurate is this?</summary>We multiply average token counts by published text rates. Actual bills can vary with tokenization, context length, discounts, tools and taxes.</details>
       <details><summary>What counts as one call?</summary>Count each billable model request. One chat or agent run can make several calls.</details>
       <details><summary>Where can I find token counts?</summary>Divide your monthly input and output token totals by the number of requests for that model. Use billed output including reasoning tokens when applicable.</details>
       <details><summary>Will a cheaper model work as well?</summary>Price alone cannot tell you. Test representative requests and compare accuracy, speed and failure rates before switching.</details>
     </section>
     <footer className="row">TokenTrim · Built for Meterline <a href="#calculator">Back to calculator ↑</a></footer>
+    </>}
   </main>;
 }

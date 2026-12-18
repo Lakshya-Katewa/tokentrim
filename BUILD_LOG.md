@@ -27,3 +27,7 @@ Added atomic PostgreSQL reservations and server request checks. All 74 local tes
 **December 18 intake adapter**
 
 Verified the hosted migration with a zero-quota probe. Server access returned 200 and anonymous access returned 401 for all four tables and the RPC. Added POST /api/intake with a single structured Gemini request after reservation. All 79 tests, lint, type checking, production build and local calculator check passed. Provider responses were simulated. Live generation and the review interface remain pending.
+
+**December 18 review interface**
+
+Added optional description entry, a local example and editable workload cards. Users choose whether to replace or append before the calculator receives the draft. All 83 tests passed. Chrome checks covered four widths, cancellation, simulated provider failure, ambiguous volume, reordering, removal, replacement and appending. Live generation remains untested.

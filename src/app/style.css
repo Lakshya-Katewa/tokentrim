@@ -133,3 +133,18 @@ footer{padding-top:32px;border-top:1px solid #d7ded6}
 .split details{font-size:14px}
 .split p{font-size:14px;margin:12px 0}
 .share .allModels{margin:14px 0 4px}
+
+.intake{margin:18px 0;overflow-wrap:anywhere}
+.draftPanel{padding:clamp(16px,3vw,30px);background:white;border:1px solid #dae1d9;border-radius:18px;margin:16px 0}
+.draftPanel textarea{font:inherit;width:100%;resize:vertical;border:1px solid #a4bcb5;border-radius:10px;padding:14px;color:inherit;background:#fcfdfb}
+.draftPanel .row{flex-wrap:wrap;margin-bottom:12px}
+.draftPanel .workloads{margin:0}
+.draftPanel [role=status]{color:#794115;font-size:14px;flex:1}
+.draftPanel .row>span:last-child{font:13px monospace;color:#4c615c}
+.draftFields{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.draftFields label{min-width:0;margin:0}
+.draftFields [data-state]{display:inline-block;font-size:12px;padding:2px 7px;border-radius:6px;color:#165748;background:#e3f4eb}
+.draftFields :is([data-state=Estimated],[data-state=Missing],[data-state=Invalid]){color:#744009;background:#fff0cd}
+.draftFields [role=alert]{display:block;color:#962f21}
+.intake button:disabled{cursor:not-allowed}
+.intake h2:focus{outline:2px solid #007b68;outline-offset:3px}

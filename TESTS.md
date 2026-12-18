@@ -138,3 +138,14 @@ Run `npm test` for tests/gemini.test.mjs. Both network calls use synthetic fixtu
 77. Reject refused, truncated, malformed and price-bearing responses without exposing provider text.
 78. Discard results after cancellation.
 79. Accept ten complete jobs and reject eleven.
+
+Run `npm test` for tests/review.test.mjs.
+
+80. Require ambiguous billable calls to be entered manually and reproduce $540 after review.
+81. Clear the model when its billing provider changes.
+82. Preserve zero and reject empty, fractional and out-of-range percentages.
+83. Reject empty, excessive and malformed drafts.
+
+### Browser review checks
+
+At 320, 390, 768 and 1440 pixels, open Describe workload, try the offline example and cancel. Check for horizontal overflow and unchanged storage. Intercept POST /api/intake with a 503, a delayed response cancelled before completion, then two synthetic jobs including one with volumeUnit items. Move the ambiguous job up and choose Replace. Confirm submission stays disabled until calls are entered. Remove the other job, confirm and check $540 for the sample. Append the offline example and check two stored jobs. Never send browser test traffic to Gemini.
