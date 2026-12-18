@@ -1,4 +1,5 @@
 "use client";
+import {assess} from "../engine/quality";
 import {savings, pricingRules} from "../engine/savings";
 import {useEffect, useState} from "react";
 import {estimate, sample, tasks, qualities, limit, restoreDraft, summarize, models, sources, providers, checked, type Draft} from "../engine/baseline";
@@ -8,6 +9,7 @@ function usd(n:number) {
   return n > 0 && n < .01 ? "<$0.01" : n.toLocaleString("en-US",{style:"currency",currency:"USD"});
 }
 export default function Home() {
+  const [showAll,toggleAll] = useState(false);
   const [lines,set] = useState<Draft[]>([sample]);
   const [active,select] = useState(0);
   const [saved,save] = useState<Draft[]|null>(null);
@@ -37,9 +39,12 @@ export default function Home() {
   const {rows,total:result}=summarize(lines);
   const {error,cost:selected}=rows[active];
   const comparison = selected ? models.map(model => ({
-    model, cost: estimate({...line, model:model.name}).monthly,
+    model, quality:assess(model.name,line.task,line.quality), cost: estimate({...line, model:model.name}).monthly,
   })).sort((a,b)=>a.cost-b.cost) : [];
-  const largest = Math.max(...comparison.map(row=>row.cost));
+  const matches = comparison.filter(item=>item.quality.eligible);
+  const visible = showAll ? comparison : matches;
+  const largest = Math.max(0,...visible.map(row=>row.cost));
+  const currentQuality = assess(line.model,line.task,line.quality);
   const plan = result ? savings(lines) : null;
   const previous = saved && summarize(saved).total;
   return <main>
@@ -94,6 +99,9 @@ export default function Home() {
         <label>Quality requirement<select value={line.quality} onChange={e=>update({...line,quality:e.target.value})}>
           {qualities.map(q=><option key={q}>{q}</option>)}
         </select></label>
+        <p className="qualityNote">Current model · {currentQuality.tier} for {line.task}.
+          {" "}{currentQuality.eligible ? "" : "Outside the selected quality filter. "}
+          <a href="#compare">See evidence ↓</a></p>
         {(["prefix","hits","batch"] as const).map(field=>{
           const title={prefix:"Input tokens in a repeated prefix",hits:"Expected cache hit rate",batch:"Calls that can wait 24 hours"}[field];
           return <div key={field} className="share">
@@ -180,17 +188,34 @@ export default function Home() {
     <section id="compare" aria-labelledby="comparison">
       <small>MODEL COMPARISON</small>
       <h2 id="comparison">Workload {active+1} · {line.task}</h2>
-      <p>Choose a model to update only this workload. Prices use identical token counts. Quality and token usage may vary by model.</p>
-      {selected ? comparison.map(({model,cost}) => {
+      <p>{line.quality} · {matches.length} of {models.length} models pass the task filter. Prices assume identical token counts. Selecting a model replaces this workload’s baseline.</p>
+      <div className="evidence">
+        <strong>{line.model} · {currentQuality.tier}</strong>
+        <p>{currentQuality.profile?.rationale}</p>
+        <a href={currentQuality.profile?.source}>Current model evidence ↗</a>
+        <p>{currentQuality.check}</p>
+      </div>
+      <p>Frontier requires top-end evidence for the task. Good enough includes Balanced. Cheapest also includes Economy. Unrated entries lack sufficient evidence or confirmed availability. These judgments do not verify context limits or guarantee performance.</p>
+      <label className="allModels"><input type="checkbox" checked={showAll}
+        onChange={event=>toggleAll(event.target.checked)}/> Show all list prices, including excluded models</label>
+      {selected && matches.length===0 && <p role="status">No verified matches for this requirement. Your current model is unchanged.</p>}
+      {selected ? visible.map(({model,cost,quality}) => {
         const current = line.model === model.name;
         const difference = Math.abs(cost - selected.monthly);
-        return <button key={model.name} className="option" aria-pressed={current}
-          onClick={()=>update({...line, model:model.name})}>
-          <strong>{model.name}<br/><small>{model.provider}</small></strong>
-          <span className="meter" aria-hidden="true"><span style={{width:100*cost/largest+"%"}}/></span>
-          <strong>{usd(cost)}</strong>
-          <span>{current ? "Selected" : difference === 0 ? "Same cost" : usd(difference) + (cost < selected.monthly ? " less" : " more")}</span>
-        </button>;
+        return <div className="candidate" key={model.name}>
+          <button className="option" aria-pressed={current} disabled={!quality.eligible}
+            onClick={()=>update({...line, model:model.name})}>
+            <strong>{model.name}<br/><small>{model.provider} · {quality.tier}</small></strong>
+            <span className="meter" aria-hidden="true"><span style={{width:100*cost/largest+"%"}}/></span>
+            <strong>{usd(cost)}</strong>
+            <span>{!quality.eligible ? "Excluded" : current ? "Selected" : difference < 1e-9 ? "Same cost" : usd(difference) + (cost < selected.monthly ? " less" : " more")}</span>
+          </button>
+          <details>
+            <summary>Why {quality.tier} for {line.task}?</summary>
+            <p>{quality.profile?.rationale}</p>
+            <a href={quality.profile?.source}>Review source for {model.name} ↗</a>
+          </details>
+        </div>;
       }) : <p>Complete the workload above to compare costs.</p>}
     </section>
     <details id="rates" open>

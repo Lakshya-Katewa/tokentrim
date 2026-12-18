@@ -35,3 +35,7 @@ Start with the Sonnet 4.6 example. Enter 100% repeated prefix, 80% expected cach
 We compare caching alone against a split with uncached batch requests and separately calculated synchronous cache hits. Each workload starts cold. Hit rates default to zero. Existing discounts and explicit storage charges are outside this scenario. Use measured eligible prefixes for automatic caches. Unsupported or unverified combinations contribute zero. Model comparisons still show list prices, without task-specific eligibility judgments.
 
 Regenerate pricing references with `node --experimental-strip-types scripts/pricing.mjs > PRICING_SOURCES.md`. Recheck Gemini 4 write fees before January 12, 2027.
+
+## Task quality
+
+The comparison filters list prices using [task-specific evidence](MODEL_TIERS.md). Expand a model's explanation for its source and review the suggested pilot check. Showing excluded prices does not lower the floor. The original model remains editable as a baseline. Regenerate the table after evidence changes with `node --experimental-strip-types scripts/tiers.mjs > MODEL_TIERS.md`.

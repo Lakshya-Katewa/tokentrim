@@ -103,3 +103,12 @@ footer{padding-top:32px;border-top:1px solid #d7ded6}
 .savings details{border-color:#49706b;padding:14px 0}
 .savings summary{margin:0}
 .savings p{margin:12px 0 0}
+.qualityNote,.candidate details{font-size:14px}
+.evidence{border-left:4px solid #138677;background:#e7f1e9;padding:18px 22px;border-radius:0 12px 12px 0;margin-bottom:18px}
+.evidence p:last-child{margin:12px 0 0}
+.allModels{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.allModels input{width:18px;height:18px;flex-shrink:0;accent-color:#006859;margin:0}
+.candidate details{padding:4px 14px 12px;border:0}
+.candidate summary{margin:0;color:#006859}
+.candidate .option:disabled{opacity:1;color:#536260;cursor:default;background:#edf0eb}
+.candidate small{overflow-wrap:anywhere}

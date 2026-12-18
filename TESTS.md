@@ -46,3 +46,14 @@ Run `npm test` for tests/savings.test.mjs.
 23. Cache-only strategy wins when cheaper.
 24. Invalid and restored hit rate assumptions.
 25. Every catalog entry reconciles calls and dollars across multiple lines and three batch shares.
+
+## Quality filter
+
+Run `npm test` for tests/quality.test.mjs.
+
+26. Task order and pilot check coverage.
+27. Exact catalog coverage, known tier values and HTTPS reference format.
+28. All model, task and quality combinations respect the selected floor.
+29. The same model can qualify for extraction and fail for code.
+30. Unknown identifiers, tasks, quality choices and uncertain availability are excluded.
+31. Regenerated MODEL_TIERS.md matches the tracked file.
