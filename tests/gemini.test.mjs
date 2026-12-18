@@ -39,9 +39,12 @@ test("send one structured text request after reservation and stage two jobs",asy
   assert.ok(!sent.systemInstruction.parts[0].text.includes(description));
   assert.equal(sent.tools,undefined);
   assert.equal(sent.generationConfig.candidateCount,1);
-  const expected=structuredClone(responseSchema);
-  expected.properties.workloads.minItems=0;
-  assert.deepEqual(sent.generationConfig.responseJsonSchema,expected);
+  const wire=sent.generationConfig.responseJsonSchema.properties.workloads;
+  assert.deepEqual(wire.items.required,responseSchema.properties.workloads.items.required);
+  assert.deepEqual(wire.items.properties.monthlyRequests.type,["integer","null"]);
+  assert.deepEqual(wire.items.properties.model.type,["string","null"]);
+  assert.ok(!JSON.stringify(wire).includes("maxItems"));
+  assert.ok(sent.systemInstruction.parts[0].text.includes(job.model));
   assert.deepEqual(body.workloads[0].inferredFields,["outputTokens"]);
   assert.equal(body.workloads[1].monthlyRequests,null);
   assert.equal(body.workloads[1].needsCallCount,true);
@@ -55,7 +58,7 @@ test("disabled and exhausted gates never contact Gemini",async()=>{
   assert.equal(full.calls.length,1);
 });
 test("reject refusals, truncation, extra prices, invalid JSON and HTTP failures without leaking data",async()=>{
-  for(const data of [result([]),candidate("secret"),candidate("secret","MAX_TOKENS"),
+  for(const data of [result([]),result([{...job,model:"unknown"}]),result([{...job,batchEligible:101}]),candidate("secret"),candidate("secret","MAX_TOKENS"),
     {...result([job]),promptFeedback:{blockReason:"SAFETY"}},result([job,{...job,price:1}]),
     new Response("secret",{status:429}),{candidates:[]}]){
     const {calls,status,body}=await run(data);
@@ -70,4 +73,20 @@ test("cancelled generation discards late results",async()=>{
 test("accept ten complete jobs and reject eleven",async()=>{
   assert.equal((await run(result(Array(10).fill(job)))).body.workloads.length,10);
   assert.equal((await run(result(Array(11).fill(job)))).status,502);
+});
+
+test("constrain inferred fields after Gemini included volumeUnit in the synthetic support example",async()=>{
+  const support={...job,inferredFields:["task","volumeUnit"]};
+  const tickets={...support,provider:"Google",model:null,monthlyRequests:200000,inputTokens:null,
+    outputTokens:null,task:"Classification / extraction",volumeUnit:"items"};
+  const rejected=await run(result([support,tickets]));
+  assert.equal(rejected.status,502);
+  const wire=JSON.parse(rejected.calls[1].body).generationConfig.responseJsonSchema;
+  const allowed=wire.properties.workloads.items.properties.inferredFields.items.enum;
+  assert.ok(allowed.includes("task") && !allowed.includes("volumeUnit"));
+  const corrected=await run(result([support,tickets].map(line=>({...line,inferredFields:["task"]}))));
+  assert.equal(corrected.status,200);
+  assert.equal(corrected.body.workloads[0].monthlyRequests,40000);
+  assert.equal(corrected.body.workloads[1].monthlyRequests,null);
+  assert.ok(corrected.body.workloads[1].needsCallCount);
 });

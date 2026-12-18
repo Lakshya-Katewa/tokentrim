@@ -31,3 +31,7 @@ Verified the hosted migration with a zero-quota probe. Server access returned 20
 **December 18 review interface**
 
 Added optional description entry, a local example and editable workload cards. Users choose whether to replace or append before the calculator receives the draft. All 83 tests passed. Chrome checks covered four widths, cancellation, simulated provider failure, ambiguous volume, reordering, removal, replacement and appending. Live generation remains untested.
+
+**December 18 live Gemini validation**
+
+Ran the local handler against hosted Supabase and Gemini with a synthetic support and classification example. The first schema exceeded provider constraints. Two subsequent outputs failed local validation. After constraining inference metadata, the fourth request passed in 2,547 ms with 754 tokens. Four reservations held $1.48 of application quota. Billing tier and actual charges are unverified. Production activation remains pending. All 84 tests, lint, type checks and the local production build passed.

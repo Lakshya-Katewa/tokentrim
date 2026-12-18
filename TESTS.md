@@ -149,3 +149,5 @@ Run `npm test` for tests/review.test.mjs.
 ### Browser review checks
 
 At 320, 390, 768 and 1440 pixels, open Describe workload, try the offline example and cancel. Check for horizontal overflow and unchanged storage. Intercept POST /api/intake with a 503, a delayed response cancelled before completion, then two synthetic jobs including one with volumeUnit items. Move the ambiguous job up and choose Replace. Confirm submission stays disabled until calls are entered. Remove the other job, confirm and check $540 for the sample. Append the offline example and check two stored jobs. Never send browser test traffic to Gemini.
+
+84. Replay the invalid inferredFields from the December 18 Gemini response. Verify the wire enum excludes volumeUnit, reject invalid metadata and stage the corrected two-workload fixture without counting tickets as calls.
