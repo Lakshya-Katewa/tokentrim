@@ -1,5 +1,5 @@
 import type {Draft} from "../engine/baseline";
-import type {Recommendation} from "../engine/recommend";
+import type {StoredPlan as Recommendation} from "../server/reports";
 import {usd} from "./money";
 
 type Row = Recommendation["rows"][number];
@@ -20,6 +20,11 @@ function decision(row:Row) {
 }
 
 export function Recommendations({plan,lines}:{plan:Recommendation;lines:Draft[]}) {
+  const contributions = [
+    ["Model changes",plan.modelDelta],["Routing",plan.routing],
+    ["Prompt caching",plan.cache],["Batch processing",plan.batch]
+  ] as const;
+  const largest=Math.max(...contributions.map(([,amount])=>Math.abs(amount)));
   const unresolved=plan.rows.some(row=>!row.chosen.quality.eligible || row.status==="review");
   return <>
     <p>One combined estimate from uncached list prices. It already includes applicable cache and batch savings.</p>
@@ -29,12 +34,16 @@ export function Recommendations({plan,lines}:{plan:Recommendation;lines:Draft[]}
       <div>Annual savings<strong>{usd(plan.annual)}</strong></div>
     </div>
     {unresolved && <p className="warning">Some workloads need review. Their current models remain in the estimate without a quality endorsement.</p>}
-    <div className="breakdown">
-      <div className="row">Model changes <strong>{plan.modelDelta<0?"−":""}{usd(Math.abs(plan.modelDelta))}</strong></div>
-      <div className="row">Routing <strong>{usd(plan.routing)}</strong></div>
-      <div className="row">Prompt caching <strong>{usd(plan.cache)}</strong></div>
-      <div className="row">Batch processing <strong>{usd(plan.batch)}</strong></div>
-    </div>
+    <table className="breakdown">
+      <caption>Monthly savings by source</caption>
+      <tbody>{contributions.map(([label,amount])=><tr key={label}>
+        <th scope="row">{label}</th>
+        <td aria-hidden="true"><div style={{width:(largest?Math.abs(amount)/largest*100:0)+"%",
+          background:amount<0?"#a64424":"#007b68"}}/></td>
+        <td>{amount<0?"−":""}{usd(Math.abs(amount))}</td>
+      </tr>)}</tbody>
+    </table>
+    {!largest && <p>No additional savings under these assumptions.</p>}
     <p>Model selection and routing contribute {usd(plan.extra)}/mo beyond keeping and optimising your current models. A hypothetical extra 20% Meterline discount would bring the bill to {usd(plan.contract)}/mo.</p>
     {plan.rows.map((row,index)=><div className="proposal" key={index}>
       <small>WORKLOAD {index+1} · {lines[index].task}</small>

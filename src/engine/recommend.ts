@@ -69,7 +69,7 @@ function rank(line:Draft) {
   const chosen = status === "switch" ? best : current;
   const priced = useSplit ? split : chosen;
   return {
-    current, options, chosen, status, split, priced,
+    current, options, chosen, status:status as typeof status, split, priced,
     routingDelta:useSplit ? current.monthly-split.monthly : 0,
     modelDelta:current.monthly-chosen.monthly,
     saved:current.monthly-priced.optimized,

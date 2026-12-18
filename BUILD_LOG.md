@@ -35,3 +35,7 @@ Added optional description entry, a local example and editable workload cards. U
 **December 18 live Gemini validation**
 
 Ran the local handler against hosted Supabase and Gemini with a synthetic support and classification example. The first schema exceeded provider constraints. Two subsequent outputs failed local validation. After constraining inference metadata, the fourth request passed in 2,547 ms with 754 tokens. Four reservations held $1.48 of application quota. Billing tier and actual charges are unverified. Production activation remains pending. All 84 tests, lint, type checks and the local production build passed.
+
+**December 18 public reports**
+
+Implemented server-priced report snapshots, retry-safe creation, public pages, social images, copy and reuse. Verified a synthetic $540 report against hosted Supabase and retrieved the same ID on retry. The first social preview failed because the renderer required an explicit flex layout. Fixed it and verified the PNG dimensions, four widths and input reuse against a local production build. All 91 tests passed.

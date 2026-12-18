@@ -151,3 +151,15 @@ Run `npm test` for tests/review.test.mjs.
 At 320, 390, 768 and 1440 pixels, open Describe workload, try the offline example and cancel. Check for horizontal overflow and unchanged storage. Intercept POST /api/intake with a 503, a delayed response cancelled before completion, then two synthetic jobs including one with volumeUnit items. Move the ambiguous job up and choose Replace. Confirm submission stays disabled until calls are entered. Remove the other job, confirm and check $540 for the sample. Append the offline example and check two stored jobs. Never send browser test traffic to Gemini.
 
 84. Replay the invalid inferredFields from the December 18 Gemini response. Verify the wire enum excludes volumeUnit, reject invalid metadata and stage the corrected two-workload fixture without counting tickets as calls.
+
+Run `npm test` for tests/reports.test.mjs.
+
+85. Recompute the baseline and exclude private request IDs.
+86. Reject contact data, descriptions, forged totals, stale catalogs and provider mismatches.
+87. Race duplicate saves and detect changed inputs under the same token.
+88. Change current prices and verify a saved snapshot retains historical amounts.
+89. Reject malformed IDs and handle missing reports.
+90. Respect rate limits and hide storage errors.
+91. Validate report output across the catalog including retained routing scenarios.
+
+Check a synthetic public link in an anonymous browser at 320, 390, 768 and 1440 pixels. Verify the stored baseline, noindex, no private markers, 1200 × 630 PNG and explicit draft replacement.

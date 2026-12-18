@@ -148,3 +148,10 @@ footer{padding-top:32px;border-top:1px solid #d7ded6}
 .draftFields [role=alert]{display:block;color:#962f21}
 .intake button:disabled{cursor:not-allowed}
 .intake h2:focus{outline:2px solid #007b68;outline-offset:3px}
+.sharing,.sharing input,#recommendations h1{overflow-wrap:anywhere}.sharing .row{margin:0}
+table.breakdown{width:100%;text-align:left;border-spacing:0 9px}
+.breakdown caption{text-align:left;font-weight:bold;padding-top:18px}
+.breakdown th{font-weight:400;width:30%}
+.breakdown td:nth-child(2){padding:0 12px}
+.breakdown td div{height:10px;border-radius:6px}
+.breakdown td:last-child{text-align:right;font-weight:bold;width:26%}

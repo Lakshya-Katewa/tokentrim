@@ -1,4 +1,5 @@
 "use client";
+import {Share} from "./share";
 import {Intake} from "./intake";
 import {assess} from "../engine/quality";
 import {recommend} from "../engine/recommend";
@@ -191,7 +192,7 @@ export default function Home() {
       <button className="link" onClick={()=>{if(confirm("Replace all workloads with the saved snapshot?")) change(saved,0);}}>Restore inputs</button>
     </div>}
     <div className="row privacy">
-      Drafts and snapshots stay in this browser.
+      Clearing local data leaves public reports online.
       <button className="link" onClick={()=>{
         if(!confirm("Delete the local draft and saved snapshot?")) return;
         try {
@@ -201,6 +202,7 @@ export default function Home() {
         } catch {message("Browser storage could not be cleared.");}
       }}>Clear local data</button>
     </div>
+    {result && <Share key={JSON.stringify(lines)} lines={lines}/>}
     <section id="recommendations" aria-labelledby="plan-title">
       <small>MODEL RECOMMENDATIONS</small>
       <h2 id="plan-title">Your lowest-cost options</h2>
@@ -267,7 +269,7 @@ export default function Home() {
     </details>
     <section id="faq">
       <h2>Frequently asked questions</h2>
-      <details><summary>Is my data stored?</summary>Manual drafts and snapshots stay in local browser storage. Submitting a description sends text to our server and, when enabled, Google Gemini. We keep request IDs and hashed network identifiers for usage limits. The offline example runs locally. Use Clear local data to remove both on this device.</details>
+      <details><summary>Is my data stored?</summary>Manual drafts and local snapshots stay in browser storage. Creating a public report saves structured usage and estimates online for anyone with the link. Submitting a description sends text to our server and, when enabled, Google Gemini. We keep request IDs and hashed network identifiers for usage limits. The offline example runs locally. Use Clear local data to remove both on this device.</details>
       <details><summary>How accurate is this?</summary>We multiply average token counts by published text rates. Actual bills can vary with tokenization, context length, discounts, tools and taxes.</details>
       <details><summary>What counts as one call?</summary>Count each billable model request. One chat or agent run can make several calls.</details>
       <details><summary>Where can I find token counts?</summary>Divide your monthly input and output token totals by the number of requests for that model. Use billed output including reasoning tokens when applicable.</details>
