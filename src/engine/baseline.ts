@@ -71,7 +71,10 @@ export const tasks = ["Chat", "Classification / extraction", "Summarisation",
   "Code generation", "RAG / Q&A", "Agentic / multi-step"];
 export const qualities = ["Must stay frontier", "Good enough is fine", "Cheapest that works"];
 export const limit = 10;
+export const suggestedEasy = (task:string) => task === "Classification / extraction" ? "20" : "0";
 export type Draft = Workload & {
+  easy?: string;
+  strategy?: "auto" | "retain";
   task: string; quality: string; prefix: string; batch: string; hits?: string;
 };
 export const sample: Draft = {
@@ -85,12 +88,13 @@ export function restoreDraft(raw: string): Draft[] {
   return rows.map(row => {
     if (!row || !models.some(m=>m.name===row.model)) throw new Error("Unknown model.");
     const line = {
+      easy: row.easy ?? suggestedEasy(row.task), strategy: row.strategy ?? "auto",
       model: row.model, input: row.input, output: row.output, calls: row.calls,
       peak: row.peak ?? "100", task: row.task ?? sample.task,
       quality: row.quality ?? sample.quality, hits: row.hits ?? "0", prefix: row.prefix ?? "0", batch: row.batch ?? "0",
     };
     // Retain unfinished numeric edits across reloads. Validate before calculating.
-    if (!tasks.includes(line.task) || !qualities.includes(line.quality) ||
+    if (!["auto","retain"].includes(line.strategy ?? "auto") || !tasks.includes(line.task) || !qualities.includes(line.quality) ||
         Object.values(line).some(v=>typeof v !== "string" || v.length > 100))
       throw new Error("Invalid draft fields.");
     return line;
@@ -101,10 +105,10 @@ export function summarize(lines: Draft[]) {
   if (!lines.length || lines.length > limit) throw new Error("Invalid workload count.");
   const rows = lines.map(line=>{
     try {
-      if (!tasks.includes(line.task) || !qualities.includes(line.quality))
+      if (!["auto","retain"].includes(line.strategy ?? "auto") || !tasks.includes(line.task) || !qualities.includes(line.quality))
         throw new Error("Choose a task and quality requirement.");
-      for (const share of [line.prefix,line.batch,line.hits ?? "0"]) {
-        if (!/^\d{1,3}$/.test(share) || Number(share)>100)
+      for (const share of [line.prefix,line.batch,line.hits ?? "0",line.easy ?? suggestedEasy(line.task)]) {
+        if (typeof share !== "string" || !/^\d{1,3}$/.test(share) || Number(share)>100)
           throw new Error("Enter whole percentages from 0 to 100.");
       }
       return {cost: estimate(line), error: null};

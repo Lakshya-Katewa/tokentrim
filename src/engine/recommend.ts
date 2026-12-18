@@ -1,4 +1,4 @@
-import { estimate, models, summarize, type Draft } from "./baseline.ts";
+import { estimate, models, suggestedEasy, summarize, type Draft } from "./baseline.ts";
 import { assess } from "./quality.ts";
 import { priceLine } from "./savings.ts";
 
@@ -22,22 +22,58 @@ function compare(a:Option,b:Option) {
   return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
 }
 
+// Explicit shortlist of compact variants. Price and task eligibility are separate gates.
+export const compact = new Set([
+  "Claude Haiku 4.5", "Claude Haiku 5.5", "gpt-6-luna", "Gemini 3.5 Flash-Lite",
+  "Mistral Small 4", "Ministral 3 (3B)", "deepseek-flash", "Qwen3.5 9B",
+]);
+
+function splitTraffic(line:Draft, current:Option, eligible:Option[]) {
+  const calls = Number(line.calls);
+  const easyCalls = Math.floor(calls * Number(line.easy ?? suggestedEasy(line.task)) / 100);
+  const hardCalls = calls-easyCalls;
+  if (!easyCalls || !hardCalls || !current.quality.eligible) return null;
+
+  const hard = candidate({...line,calls:String(hardCalls)},line.model);
+  const easy = eligible.filter(option=>compact.has(option.name) && !option.current &&
+      option.monthly < current.monthly)
+    .map(option=>candidate({...line,calls:String(easyCalls)},option.name))
+    .sort(compare)[0];
+  if (!easy) return null;
+  const optimized = hard.optimized+easy.optimized;
+  return {
+    hard, easy, easyCalls, hardCalls, optimized,
+    monthly:hard.monthly+easy.monthly,
+    cacheSaving:hard.cacheSaving+easy.cacheSaving,
+    batchSaving:hard.batchSaving+easy.batchSaving,
+    extra:current.optimized-optimized,
+  };
+}
+
 function rank(line:Draft) {
   const current = candidate(line,line.model);
-  const options = models.map(({name})=>name === line.model ? current : candidate(line,name))
-    .filter(choice=>choice.quality.eligible).sort(compare).slice(0,3);
+  const eligible = models.map(({name})=>name === line.model ? current : candidate(line,name))
+    .filter(choice=>choice.quality.eligible).sort(compare);
+  const options = eligible.slice(0,3);
   const best = options[0];
   // A cost comparison is insufficient to validate unusually large requests.
   const checkLimits = Number(line.input)+Number(line.output)>32000 || Number(line.output)>4096;
+  const split = checkLimits ? null : splitTraffic(line,current,eligible);
+  const locked = line.strategy==="retain" && Number(line.easy ?? suggestedEasy(line.task))<100;
+  const single = locked ? current : best;
+  const useSplit = split && split.extra>1e-9 && split.optimized < single.optimized-1e-9;
   const status = checkLimits ? "review" : !best ? "unmatched" :
+    useSplit ? "route" : locked ? (current.quality.eligible ? "retain" : "blocked") :
     best.current ? "keep" : best.optimized < current.optimized-1e-9 ? "switch" :
     current.quality.eligible ? "keep" : "conflict";
   const chosen = status === "switch" ? best : current;
+  const priced = useSplit ? split : chosen;
   return {
-    current, options, chosen, status,
+    current, options, chosen, status, split, priced,
+    routingDelta:useSplit ? current.monthly-split.monthly : 0,
     modelDelta:current.monthly-chosen.monthly,
-    saved:current.monthly-chosen.optimized,
-    extra:current.optimized-chosen.optimized,
+    saved:current.monthly-priced.optimized,
+    extra:current.optimized-priced.optimized,
   };
 }
 
@@ -47,13 +83,14 @@ export function recommend(lines:Draft[]) {
   const rows = lines.map(rank);
   const sum = (get:(row:typeof rows[number])=>number) =>
     rows.reduce((amount,row)=>amount+get(row),0);
-  const optimized = sum(row=>row.chosen.optimized);
+  const optimized = sum(row=>row.priced.optimized);
   const saved = total.monthly-optimized;
   return {
     rows, optimized, saved, annual:saved*12,
     modelDelta:sum(row=>row.modelDelta),
-    cache:sum(row=>row.chosen.cacheSaving),
-    batch:sum(row=>row.chosen.batchSaving),
+    routing:sum(row=>row.routingDelta),
+    cache:sum(row=>row.priced.cacheSaving),
+    batch:sum(row=>row.priced.batchSaving),
     extra:sum(row=>row.extra),
     contract:optimized*0.8,
   };
