@@ -19,3 +19,7 @@ Add or duplicate up to ten workloads. Select a workload to edit it or compare pr
 ## Calculator previews
 
 [Desktop calculator](docs/calculator.png) · [Mobile layout](docs/mobile.png)
+
+## Service configuration
+
+The baseline calculator works without external credentials. For planned integrations, copy `.env.example` to `.env.local` only if the latter does not already exist. Set the Supabase project URL and backend-only service key, Resend key and verified sender, and a dedicated inference key and model. Keep AI disabled until spending controls are verified. Generate a separate random 32-byte rate-limit secret per environment. Set production values privately in Vercel. Never commit real credentials.
