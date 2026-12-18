@@ -130,3 +130,11 @@ Run `npm test` for tests/limits.test.mjs with synthetic requests.
 74. Avoid retries on provider failure.
 
 CI runs `node tests/db/gate.mjs` separately against a fresh disposable PostgreSQL 16 instance. It applies both migrations, checks permissions, replay, limits and expiry, then races 25 connections for the last slot. Never run this fixture against shared data.
+
+Run `npm test` for tests/gemini.test.mjs. Both network calls use synthetic fixtures.
+
+75. Check the outbound schema, prompt isolation, inferred tokens and ambiguous volume in two jobs.
+76. Stop before generation when disabled or out of budget.
+77. Reject refused, truncated, malformed and price-bearing responses without exposing provider text.
+78. Discard results after cancellation.
+79. Accept ten complete jobs and reject eleven.

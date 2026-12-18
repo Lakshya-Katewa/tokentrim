@@ -23,3 +23,7 @@
 
 **December 18 usage controls**
 Added atomic PostgreSQL reservations and server request checks. All 74 local tests, lint, type checking, production build and local calculator check passed. Supabase accepted the server key but returned HTTP 404 for the new RPC. Hosted verification is pending. AI remains disabled.
+
+**December 18 intake adapter**
+
+Verified the hosted migration with a zero-quota probe. Server access returned 200 and anonymous access returned 401 for all four tables and the RPC. Added POST /api/intake with a single structured Gemini request after reservation. All 79 tests, lint, type checking, production build and local calculator check passed. Provider responses were simulated. Live generation and the review interface remain pending.
