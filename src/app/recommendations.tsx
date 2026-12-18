@@ -6,6 +6,9 @@ type Row = Recommendation["rows"][number];
 
 function decision(row:Row) {
   switch (row.status) {
+    case "route": return "Pilot the split below. It saves another "+usd(row.extra)+"/mo compared with optimising the existing model alone.";
+    case "retain": return "Difficult calls stay on the current model. No eligible split reduces the bill further.";
+    case "blocked": return "The required current model misses the quality floor. Review the workload before routing.";
     case "review": return "Verify model limits first. Automatic switches pause above 32,000 total or 4,096 output tokens per call.";
     case "unmatched": return "No candidate meets the quality floor. Only current-model pricing is included.";
     case "conflict": return "The current model misses the quality floor. The cheapest qualifying option costs "+
@@ -28,18 +31,36 @@ export function Recommendations({plan,lines}:{plan:Recommendation;lines:Draft[]}
     {unresolved && <p className="warning">Some workloads need review. Their current models remain in the estimate without a quality endorsement.</p>}
     <div className="breakdown">
       <div className="row">Model changes <strong>{plan.modelDelta<0?"−":""}{usd(Math.abs(plan.modelDelta))}</strong></div>
+      <div className="row">Routing <strong>{usd(plan.routing)}</strong></div>
       <div className="row">Prompt caching <strong>{usd(plan.cache)}</strong></div>
       <div className="row">Batch processing <strong>{usd(plan.batch)}</strong></div>
     </div>
-    <p>Switching contributes {usd(plan.extra)}/mo beyond keeping and optimising your current models. A hypothetical extra 20% Meterline discount would bring the bill to {usd(plan.contract)}/mo.</p>
+    <p>Model selection and routing contribute {usd(plan.extra)}/mo beyond keeping and optimising your current models. A hypothetical extra 20% Meterline discount would bring the bill to {usd(plan.contract)}/mo.</p>
     {plan.rows.map((row,index)=><div className="proposal" key={index}>
       <small>WORKLOAD {index+1} · {lines[index].task}</small>
       <h3>{row.current.name} {row.status==="switch" && <>→ {row.chosen.name}</>}</h3>
-      <div className="row"><span>{usd(row.current.monthly)} → {usd(row.chosen.optimized)}/mo</span>
+      <div className="row"><span>{usd(row.current.monthly)} → {usd(row.priced.optimized)}/mo</span>
         <strong>Save {usd(row.saved)}/mo</strong></div>
       <p>{decision(row)}</p>
+      {row.split && <div className="split">
+        <strong>{row.status==="route" ? "Recommended split" : "Alternative split · excluded from totals"}</strong>
+        <div className="row">Easy · {row.split.easyCalls.toLocaleString("en-US")} calls · {row.split.easy.name}
+          <strong>{usd(row.split.easy.optimized)}</strong></div>
+        <div className="row">Difficult · {row.split.hardCalls.toLocaleString("en-US")} calls · {row.split.hard.name}
+          <strong>{usd(row.split.hard.optimized)}</strong></div>
+        <div className="row">Monthly split cost <strong>{usd(row.split.optimized)}</strong></div>
+        <p>{usd(Math.abs(row.split.extra))} {row.split.extra>=0?"saved":"more"} per month compared with optimising the current model alone.</p>
+        <details>
+          <summary>Routing assumptions and trade-offs</summary>
+          <p>Both models pass the task filter. Easy calls use {row.split.easy.quality.tier} quality. {row.split.easy.quality.profile?.rationale} <a href={row.split.easy.quality.profile?.source}>Evidence ↗</a></p>
+          <p>Assumes a free rule-based classifier, equal token lengths and the same delay tolerance per group. Batch counts round down independently. New endpoints start cold. Validate misrouted cases and latency before scaling.</p>
+          <p>Easy · {row.split.easy.note}</p>
+          <p>Difficult · {row.split.hard.note}</p>
+        </details>
+      </div>}
+      {!row.split && Number(lines[index].easy)>0 && Number(lines[index].easy)<100 && <p>No eligible split. Check quality, review limits and whether the easy share includes at least one whole call with a cheaper compact option.</p>}
       {row.options.length>0 && <details open>
-        <summary>{row.options.length===3?"Top 3 qualifying models":row.options.length+" qualifying option(s)"} · monthly cost</summary>
+        <summary>{row.options.length===3?"Top 3 qualifying models":row.options.length+" qualifying option(s)"} · full workload prices</summary>
         {row.options.map(option=><div key={option.name} className="ranked">
           <div className="row"><strong>{option.name}</strong><strong>{usd(option.optimized)}</strong></div>
           <small>{option.provider} · {option.quality.tier}{option.current?" · Current":""}</small>

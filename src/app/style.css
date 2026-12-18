@@ -128,3 +128,8 @@ footer{padding-top:32px;border-top:1px solid #d7ded6}
 #recommendations .row{flex-wrap:wrap}
 #recommendations .warning{border-left:4px solid #9b630c;padding:10px;background:#fff2d7;color:#66420c}
 @media(max-width:740px){.totals{grid-template-columns:1fr;padding:18px}.totals div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}nav{gap:7px}nav a{font-size:12px}}
+.split{margin:16px 0;padding:18px;background:#edf6ed;border-radius:12px}
+.split .row{margin-top:10px;font-size:14px}
+.split details{font-size:14px}
+.split p{font-size:14px;margin:12px 0}
+.share .allModels{margin:14px 0 4px}

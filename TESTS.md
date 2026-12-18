@@ -70,3 +70,15 @@ Run `npm test` for tests/recommend.test.mjs.
 37. An equally priced incumbent wins ties.
 38. Oversized requests need review and incomplete drafts cannot generate totals.
 39. All 378 combinations of catalog baseline, task and quality reconcile across two workloads.
+
+## Routing
+
+Run `npm test` for tests/routing.test.mjs.
+
+40. Verify 20,000 easy and 80,000 retained calls.
+41. Exclude losing split from full-switch totals.
+42. Reprice both branches and apply commitment last.
+43. Cover zero, single-call and full-switch boundaries.
+44. Enforce quality and large-request review.
+45. Restore pinned and default splits, rejecting malformed input.
+46. Check odd request counts and cost attribution across all 378 catalog, task and floor combinations.

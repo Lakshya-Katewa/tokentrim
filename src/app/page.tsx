@@ -5,7 +5,7 @@ import {Recommendations} from "./recommendations";
 import {usd} from "./money";
 import {savings, pricingRules} from "../engine/savings";
 import {useEffect, useState} from "react";
-import {estimate, sample, tasks, qualities, limit, restoreDraft, summarize, models, sources, providers, checked, type Draft} from "../engine/baseline";
+import {estimate, suggestedEasy, sample, tasks, qualities, limit, restoreDraft, summarize, models, sources, providers, checked, type Draft} from "../engine/baseline";
 
 const key = "tokentrim-v1";
 export default function Home() {
@@ -70,7 +70,7 @@ export default function Home() {
     <div id="calculator" className="row">
       <h2>Your workloads</h2><small>{models.length} MODELS · {providers.length} PROVIDERS</small>
     </div>
-    <p>{lines.length===1 && Object.entries(sample).every(([k,v])=>line[k as keyof Draft]===v) && (line.peak??"100")==="100"
+    <p>{lines.length===1 && Object.entries(sample).every(([k,v])=>line[k as keyof Draft]===v) && (line.peak??"100")==="100" && !(Number(line.easy)||Number(line.hits)) && line.strategy!=="retain"
       ? "Example data. Replace the numbers with your own monthly usage."
       : "Select a workload to edit. The estimate combines all workloads."}</p>
     <div className="workloads" role="group" aria-label="Select a workload">
@@ -94,7 +94,7 @@ export default function Home() {
           <input inputMode="numeric" maxLength={10} value={line[field]} onChange={e=>update({...line,[field]:e.target.value})}/>
         </label>)}
         </div>
-        <label>Task type<select value={line.task} onChange={e=>update({...line,task:e.target.value})}>
+        <label>Task type<select value={line.task} onChange={e=>update({...line,task:e.target.value,easy:suggestedEasy(e.target.value)})}>
           {tasks.map(t=><option key={t}>{t}</option>)}
         </select></label>
         <label>Quality requirement<select value={line.quality} onChange={e=>update({...line,quality:e.target.value})}>
@@ -103,16 +103,26 @@ export default function Home() {
         <p className="qualityNote">Current model · {currentQuality.tier} for {line.task}.
           {" "}{currentQuality.eligible ? "" : "Outside the selected quality filter. "}
           <a href="#compare">See evidence ↓</a></p>
-        {(["prefix","hits","batch"] as const).map(field=>{
-          const title={prefix:"Input tokens in a repeated prefix",hits:"Expected cache hit rate",batch:"Calls that can wait 24 hours"}[field];
+        {(["prefix","hits","batch","easy"] as const).map(field=>{
+          const title={prefix:"Input tokens in a repeated prefix",hits:"Expected cache hit rate",batch:"Calls that can wait 24 hours",easy:"Easy calls eligible for routing"}[field];
+          const value=line[field] ?? (field==="easy" ? suggestedEasy(line.task) : "0");
           return <div key={field} className="share">
             <label htmlFor={field}>{title} (%)</label>
             <div className="row">
               <input type="range" aria-label={title+" slider"} min="0" max="100"
-                value={Number(line[field]) || 0} onChange={e=>update({...line,[field]:e.target.value})}/>
-              <input id={field} inputMode="numeric" maxLength={3} value={line[field] ?? "0"}
+                value={Number(value) || 0} onChange={e=>update({...line,[field]:e.target.value})}/>
+              <input id={field} inputMode="numeric" maxLength={3} value={value}
                 onChange={e=>update({...line,[field]:e.target.value})}/>
             </div>
+            {field==="easy" && <>
+              <p className="hint">{suggestedEasy(line.task)==="20"
+                ? "We start at 20% for repetitive labels and fixed-format extraction. This is a pilot assumption."
+                : "Starts at 0% until you identify routine calls."} Use a rule such as a known intent or a fixed template. Changing task resets this share.</p>
+              <label className="allModels"><input type="checkbox" checked={line.strategy==="retain"}
+                onChange={e=>update({...line,strategy:e.target.checked?"retain":"auto"})}/>
+                Keep difficult calls on the current model</label>
+              <p className="hint">Unchecked allows a full switch. At 100% easy, all calls can move.</p>
+            </>}
             {field==="hits" && <p className="hint">Share of synchronous calls that reuse the exact prefix within its cache lifetime. Use observed hits where possible. Leave at 0 if unsure.</p>}
           </div>;
         })}
