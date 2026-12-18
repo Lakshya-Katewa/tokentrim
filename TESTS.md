@@ -10,7 +10,7 @@ Run `npm test` with Node 22.18. The built-in Node test runner executes tests/bas
 
 The same command runs tests/catalog.test.mjs.
 
-6. Six providers, unique names, tier counts and positive rates.
+6. Seven providers, unique names, tier counts and positive rates.
 7. DeepSeek peak share and invalid percentage handling.
 8. Claude Haiku 5.5 long-prompt boundary.
 9. Pricing documentation matches the catalog. Regenerate using `node --experimental-strip-types scripts/pricing.mjs > PRICING_SOURCES.md`.
@@ -25,7 +25,7 @@ The same command runs tests/workloads.test.mjs.
 
 ## Deployment smoke check
 
-Run `node scripts/check-live.mjs` or select **Check public calculator** in GitHub Actions and run the workflow on main. The check requests the public Vercel URL without cookies, rejects unexpected redirects and checks the initial calculator content, six provider groups and $1,350 sample. After a production build, use `node scripts/check-live.mjs --local` to check the generated HTML offline. Neither check exercises interactive browser controls.
+Run `node scripts/check-live.mjs` or select **Check public calculator** in GitHub Actions and run the workflow on main. The check requests the public Vercel URL without cookies, rejects unexpected redirects and checks the initial calculator content, seven provider groups and $1,350 sample. After a production build, use `node scripts/check-live.mjs --local` to check the generated HTML offline. Neither check exercises interactive browser controls.
 
 ## Chrome checks on 2026-12-17
 
@@ -69,7 +69,7 @@ Run `npm test` for tests/recommend.test.mjs.
 36. A cheap ineligible baseline is flagged.
 37. An equally priced incumbent wins ties.
 38. Oversized requests need review and incomplete drafts cannot generate totals.
-39. All 378 combinations of catalog baseline, task and quality reconcile across two workloads.
+39. All 432 combinations of catalog baseline, task and quality reconcile across two workloads.
 
 ## Routing
 
@@ -81,13 +81,13 @@ Run `npm test` for tests/routing.test.mjs.
 43. Cover zero, single-call and full-switch boundaries.
 44. Enforce quality and large-request review.
 45. Restore pinned and default splits, rejecting malformed input.
-46. Check odd request counts and cost attribution across all 378 catalog, task and floor combinations.
+46. Check odd request counts and cost attribution across all 432 catalog, task and floor combinations.
 
 ## December 18 cost-engine audit
 
 Run `npm test` for tests/audit.test.mjs or isolate this suite with `node --experimental-strip-types --test tests/audit.test.mjs`.
 
-47. Compare all 21 standard text rate pairs against a separately transcribed integer reference at 1, 73,251 and 1 billion calls. Recheck official prices before changing these fixtures.
+47. Compare all 24 standard text rate pairs against a separately transcribed integer reference at 1, 73,251 and 1 billion calls. Recheck official prices before changing these fixtures.
 48. Retain measured hits on same-model edits, clear them on model switches and preserve the shared prefix.
 49. Reproduce rounding noise with two unchanged Ministral workloads at 12,345 and 99,999 calls. Monthly and yearly savings must be exactly zero.
 50. Reject non-string peak percentages that JavaScript would otherwise coerce.
@@ -95,3 +95,22 @@ Run `npm test` for tests/audit.test.mjs or isolate this suite with `node --exper
 52. Generate 500 deterministic portfolios (seed 20261218) to check aggregate attribution, savings relative to optimising current models, contract pricing, ordering, eligibility and split conservation.
 
 Manual browser regression: set the cache hit rate, select a different eligible model from the comparison list and reload. Confirm the rate is zero. Repeat via the model dropdown. Other workload settings should persist. Verify that Kimi appears for balanced coding and remains excluded for chat.
+
+## Hosted DeepSeek and intake contracts
+
+Run `npm test`. Tests 53–54 extend tests/catalog.test.mjs and tests/savings.test.mjs respectively.
+
+53. Distinct hosted prices, direct model IDs and isolation from peak-hour adjustments.
+54. Measured DeepInfra cache reads, with no unverified batch discount.
+
+Run `node --experimental-strip-types --test tests/intake.test.mjs` for the synthetic extraction fixtures below.
+
+55. Keep explicit monthly calls separate from ambiguous ticket volumes.
+56. Preserve estimated, missing and explicit zero values.
+57. Reject provider mismatches and retired Flash aliases.
+58. Reject injected prices, invalid types and incompatible token totals.
+59. Reject invalid inferred-field metadata.
+60. Enforce the workload count and reject partial invalid results.
+61. Convert only complete reviewed records into calculator input and reproduce the $540 example.
+62. Enforce description and request ID limits.
+63. Derive the structured response model enum from the current catalog.

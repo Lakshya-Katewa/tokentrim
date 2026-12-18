@@ -18,3 +18,5 @@
 **Learned:** Moving calls into batch can leave just one synchronous call. Recomputing hits after splitting traffic removes a false cache saving in that case.
 **Stuck on:** The initial draft prorated whole-workload cache savings across traffic. Replaced that with separate request groups. The audit also caught stale cache assumptions after manual model changes and tiny phantom savings from differently grouped totals. Both now have regression tests. Transactional delivery and live AI generation remain untested.
 **Tomorrow:** Review end-to-end integration and deployment readiness against the December 20 deadline.
+
+**Intake and catalog follow-up:** Added three separately priced DeepInfra endpoints, giving 24 billing options across seven providers. The direct DeepSeek API still has two distinct model IDs. Built strict draft and reviewed workload schemas. An ambiguous ticket count must be confirmed as billable calls. All 63 tests passed locally without a Gemini generation request.
