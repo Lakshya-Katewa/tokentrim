@@ -10,7 +10,10 @@ type Lead=z.infer<typeof leadRequest>;
 type Report=NonNullable<Awaited<ReturnType<typeof readReport>>>["snapshot"];
 
 export function mailReady(env:Env=process.env) {
-  return env.MAIL_ENABLED==="true" && !!env.RESEND_API_KEY?.startsWith("re_") &&
+  const provider=env.MAIL_PROVIDER??"resend";
+  const configured=provider==="brevo" ? !!env.BREVO_API_KEY?.trim() :
+    provider==="resend" && !!env.RESEND_API_KEY?.startsWith("re_");
+  return env.MAIL_ENABLED==="true" && configured &&
     z.email().safeParse(env.MAIL_FROM).success && !env.MAIL_FROM?.toLowerCase().endsWith("@resend.dev") &&
     (env.VERCEL!=="1" || env.VERCEL_ENV==="production");
 }
@@ -20,19 +23,33 @@ async function deliver(input:Lead,report:Report,env:Env,send:typeof fetch) {
   const summary="Current monthly cost "+usd(report.baseline)+". Estimated savings "+
     usd(report.plan.saved)+" per month and "+usd(report.plan.annual)+" per year.";
   const note="Actual costs vary. Anyone with this link can see your usage and estimates.";
+  const subject="Your TokenTrim cost report";
+  const text=["TokenTrim",summary,link,note].join("\n\n");
+  const html='<main style="font:16px/1.5 Arial;color:#103b37"><h1>TokenTrim</h1><p>'+summary+
+    '</p><p><a href="'+link+'">View your cost report</a></p><p>'+note+'</p></main>';
+  const brevo=env.MAIL_PROVIDER==="brevo";
+  const headers:Record<string,string>={"Content-Type":"application/json"};
+  const token=input.requestId.toLowerCase();
+  if(brevo) headers["api-key"]=env.BREVO_API_KEY!;
+  else {
+    headers.Authorization="Bearer "+env.RESEND_API_KEY;
+    headers["Idempotency-Key"]="tokentrim/report/"+token;
+  }
+  const body=brevo ? {
+    sender:{name:"TokenTrim",email:env.MAIL_FROM},to:[{email:input.email}],
+    headers:{idempotencyKey:token},subject,textContent:text,htmlContent:html
+  } : {from:"TokenTrim <"+env.MAIL_FROM+">",to:[input.email],subject,text,html};
   try {
-    const response=await send("https://api.resend.com/emails",{
+    const response=await send(brevo?"https://api.brevo.com/v3/smtp/email":"https://api.resend.com/emails",{
       method:"POST",signal:AbortSignal.timeout(8000),redirect:"error",cache:"no-store",
-      headers:{Authorization:"Bearer "+env.RESEND_API_KEY,"Content-Type":"application/json",
-        "Idempotency-Key":"tokentrim/report/"+input.requestId.toLowerCase()},
-      body:JSON.stringify({from:"TokenTrim <"+env.MAIL_FROM+">",to:[input.email],
-        subject:"Your TokenTrim cost report",text:["TokenTrim",summary,link,note].join("\n\n"),
-        html:'<main style="font:16px/1.5 Arial;color:#103b37"><h1>TokenTrim</h1><p>'+summary+
-          '</p><p><a href="'+link+'">View your cost report</a></p><p>'+note+'</p></main>'})
+      headers,body:JSON.stringify(body)
     });
-    if(response.status===429 || response.status>=500) return {action:"retryable"};
+    if(response.status===429) return {action:"retryable"};
+    if(response.status>=500) return {action:brevo?"unknown":"retryable"};
     if(!response.ok) return {action:"rejected"};
-    const id=z.uuid().safeParse((await response.json()).id);
+    const data=await response.json();
+    const id=brevo ? z.string().min(1).max(150).regex(/^[^\p{Cc}]+$/u).safeParse(data.messageId) :
+      z.uuid().safeParse(data.id);
     if(id.success) return {action:"accepted",messageId:id.data};
   } catch { /* A timeout can occur after provider acceptance. Do not resend. */ }
   return {action:"unknown"};

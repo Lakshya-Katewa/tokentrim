@@ -175,3 +175,6 @@ Run `npm test` for tests/leads.test.mjs using an injected transport. No live mai
 98. Distinguish retryable failures, rejection and ambiguous acceptance.
 
 The PostgreSQL CI fixture races twelve requests for one delivery, checks restricted RPC access, retries and recorded consent. In Chrome intercept /api/leads for GET and POST. Verify the retry uses the same UUID, unchecked consent blocks callback submission, the request acknowledgement avoids promising a meeting and browser storage excludes the email address.
+
+99. Check the optional Brevo request, UUID, recipient, private field exclusion and message ID.
+100. Suppress alternate delivery on configuration errors and ambiguous Brevo responses.

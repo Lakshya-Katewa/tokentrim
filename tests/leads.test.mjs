@@ -28,6 +28,7 @@ async function run(patch={},options={}) {
       if(options.lost) throw Error();
       return Response.json(body.p_action);
     }
+    if(path==="/v3/smtp/email") return Response.json({messageId:"<test@relay.example.test>"},{status:options.status??201});
     if(path==="/emails"){
       if(options.timeout) throw Error("private");
       return Response.json({id:crypto.randomUUID()},{status:options.status??200});
@@ -80,4 +81,29 @@ test("distinguish retryable failures and uncertain acceptance",async()=>{
     assert.equal(result.state,state);
     assert.equal(result.mail.length,1);
   }
+});
+test("Brevo uses a verified mailbox configuration, a stable UUID and no Resend credentials",async()=>{
+  const config={MAIL_PROVIDER:"brevo",BREVO_API_KEY:"fixture",MAIL_FROM:"sender@example.test"};
+  const result=await run({},{env:config});
+  assert.equal(result.state,"accepted");
+  const outbound=result.calls.filter(c=>c.path==="/v3/smtp/email");
+  assert.equal(outbound.length,1);
+  const [{headers,body}]=outbound;
+  assert.equal(headers["api-key"],"fixture");
+  assert.equal(headers.Authorization,undefined);
+  assert.equal(body.headers.idempotencyKey,input.requestId);
+  assert.deepEqual(body.to,[{email:"a@example.test"}]);
+  assert.equal(body.sender.email,config.MAIL_FROM);
+  assert.ok(body.textContent.includes(input.reportId) && body.htmlContent.includes(input.reportId));
+  assert.ok(!JSON.stringify(body).includes("private"));
+  assert.equal(result.calls.at(-1).body.p_data.messageId,"<test@relay.example.test>");
+});
+test("never fall back to a different sender on ambiguous Brevo outcomes or missing configuration",async()=>{
+  const config={MAIL_PROVIDER:"brevo",BREVO_API_KEY:"fixture"};
+  assert.equal((await run({},{env:{MAIL_PROVIDER:"brevo"}})).calls.length,0);
+  assert.equal((await run({},{env:{MAIL_PROVIDER:"other"}})).calls.length,0);
+  const result=await run({},{env:config,status:503});
+  assert.equal(result.state,"unknown");
+  assert.equal(result.mail.length,0);
+  assert.equal((await run({},{env:config,status:429})).state,"retryable");
 });

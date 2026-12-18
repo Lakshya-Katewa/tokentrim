@@ -83,3 +83,9 @@ The form uses the saved monthly savings before any contract discount. Above $1,0
 Keep MAIL_ENABLED=false until a verified sender domain and approved testing inbox are available. Set MAIL_FROM to a bare verified email address and RESEND_API_KEY to a server-only sending key. Public mail rejects resend.dev. To enable delivery set MAIL_ENABLED=true and redeploy. Test with an authorized inbox and verify the link. Resend acceptance does not establish receipt.
 
 A request UUID binds one lead to one payload. A report reservation inserts the lead and delivery together. Transient failures permit up to three explicit attempts within 23 hours using the [same Resend key](https://resend.com/docs/dashboard/emails/idempotency-keys). Quotas also apply to retries. A timeout or an unconfirmed status write leaves a pending record. Check the provider activity before reconciling manually. Do not resend ambiguous submissions. A newly submitted form with a fresh UUID is a new request.
+
+### Optional Brevo delivery
+
+The assignment names Resend, Postmark and SES. Resend remains the default. Confirm that an alternative is acceptable before using Brevo for submission. For a domain-free demo, verify a personal sender in Brevo and check transactional account activation. Brevo may substitute a compliant sender address. See [sender requirements](https://help.brevo.com/hc/en-us/articles/14925263522578-Comply-with-Gmail-Yahoo-and-Microsoft-s-requirements-for-email-senders).
+
+Set MAIL_PROVIDER=brevo, BREVO_API_KEY and MAIL_FROM privately. Keep MAIL_ENABLED=false until an approved inbox test. The adapter uses the Brevo transactional endpoint and request UUID. Only explicit rate-limit responses allow retry on Brevo. Server errors and uncertain outcomes remain pending for manual reconciliation. Never switch providers to retry an uncertain delivery.

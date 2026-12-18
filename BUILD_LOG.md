@@ -45,3 +45,7 @@ Implemented server-priced report snapshots, retry-safe creation, public pages, s
 **Private follow-up and report email**
 
 Added separate consent and savings rules for callback requests and price-drop interest, a gated Resend adapter and an atomic lead and delivery migration. All 98 tests passed. Checked reservation replay in embedded PostgreSQL and the 320px mobile retry and consent paths in Chrome with intercepted requests. Hosted migration, verified sender and authorized inbox delivery remain pending. No live email was sent.
+
+**Sender options**
+
+Verified the hosted lead RPC and anonymous denial. Added optional Brevo delivery for a domain-free demo while retaining the assignment-listed Resend default. The 100 automated tests use simulated email responses. No real inbox delivery has been verified.
