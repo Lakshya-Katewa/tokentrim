@@ -30,7 +30,7 @@ test("model strength is task specific",()=>{
   assert.equal(assess("Claude Haiku 5.5",tasks[1],qualities[1]).eligible,true);
   assert.equal(assess("Claude Haiku 5.5",tasks[3],qualities[1]).eligible,false);
 });
-test("missing inputs, uncertain availability and unknown IDs fail closed",()=>{
+test("missing inputs, unrated tasks and unknown IDs fail closed",()=>{
   for(const name of ["Kimi K3.1 Pro","unknown","constructor","__proto__"])
     assert.equal(assess(name,tasks[0],qualities[2]).eligible,false);
   assert.equal(assess("Claude Opus 5","unknown",qualities[2]).eligible,false);

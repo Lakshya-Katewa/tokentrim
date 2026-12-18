@@ -55,7 +55,7 @@ Run `npm test` for tests/quality.test.mjs.
 27. Exact catalog coverage, known tier values and HTTPS reference format.
 28. All model, task and quality combinations respect the selected floor.
 29. The same model can qualify for extraction and fail for code.
-30. Unknown identifiers, tasks, quality choices and uncertain availability are excluded.
+30. Unknown identifiers, tasks, quality choices and unrated pairings are excluded.
 31. Regenerated MODEL_TIERS.md matches the tracked file.
 
 ## Automatic recommendations
@@ -82,3 +82,16 @@ Run `npm test` for tests/routing.test.mjs.
 44. Enforce quality and large-request review.
 45. Restore pinned and default splits, rejecting malformed input.
 46. Check odd request counts and cost attribution across all 378 catalog, task and floor combinations.
+
+## December 18 cost-engine audit
+
+Run `npm test` for tests/audit.test.mjs or isolate this suite with `node --experimental-strip-types --test tests/audit.test.mjs`.
+
+47. Compare all 21 standard text rate pairs against a separately transcribed integer reference at 1, 73,251 and 1 billion calls. Recheck official prices before changing these fixtures.
+48. Retain measured hits on same-model edits, clear them on model switches and preserve the shared prefix.
+49. Reproduce rounding noise with two unchanged Ministral workloads at 12,345 and 99,999 calls. Monthly and yearly savings must be exactly zero.
+50. Reject non-string peak percentages that JavaScript would otherwise coerce.
+51. Restrict Kimi to the reviewed coding and agentic task placements.
+52. Generate 500 deterministic portfolios (seed 20261218) to check aggregate attribution, savings relative to optimising current models, contract pricing, ordering, eligibility and split conservation.
+
+Manual browser regression: set the cache hit rate, select a different eligible model from the comparison list and reload. Confirm the rate is zero. Repeat via the model dropdown. Other workload settings should persist. Verify that Kimi appears for balanced coding and remains excluded for chat.

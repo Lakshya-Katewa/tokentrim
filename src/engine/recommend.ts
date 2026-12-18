@@ -1,4 +1,4 @@
-import { estimate, models, suggestedEasy, summarize, type Draft } from "./baseline.ts";
+import { estimate, models, selectModel, suggestedEasy, summarize, type Draft } from "./baseline.ts";
 import { assess } from "./quality.ts";
 import { priceLine } from "./savings.ts";
 
@@ -6,7 +6,7 @@ function candidate(line: Draft, name: string) {
   const quality = assess(name, line.task, line.quality);
   const current = line.model === name;
   // Hit rates measured on one endpoint do not establish reuse on another.
-  const scenario = current ? line : {...line, model:name, hits:"0"};
+  const scenario = selectModel(line,name);
   const quote = estimate(scenario);
   return {
     name, current, quality, provider:quote.model.provider,
@@ -84,7 +84,9 @@ export function recommend(lines:Draft[]) {
   const sum = (get:(row:typeof rows[number])=>number) =>
     rows.reduce((amount,row)=>amount+get(row),0);
   const optimized = sum(row=>row.priced.optimized);
-  const saved = total.monthly-optimized;
+  // Sum per-line changes to avoid subtracting differently grouped totals.
+  // Unchanged rows contribute exactly zero even for mixed fractional rates.
+  const saved = sum(row=>row.saved);
   return {
     rows, optimized, saved, annual:saved*12,
     modelDelta:sum(row=>row.modelDelta),

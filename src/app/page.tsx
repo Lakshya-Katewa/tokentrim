@@ -5,7 +5,7 @@ import {Recommendations} from "./recommendations";
 import {usd} from "./money";
 import {savings, pricingRules} from "../engine/savings";
 import {useEffect, useState} from "react";
-import {estimate, suggestedEasy, sample, tasks, qualities, limit, restoreDraft, summarize, models, sources, providers, checked, type Draft} from "../engine/baseline";
+import {estimate, selectModel, suggestedEasy, sample, tasks, qualities, limit, restoreDraft, summarize, models, sources, providers, checked, type Draft} from "../engine/baseline";
 
 const key = "tokentrim-v1";
 export default function Home() {
@@ -84,7 +84,7 @@ export default function Home() {
       <article>
         <div className="row"><h2>Workload {active+1}</h2>
           <button className="link" onClick={()=>{if(confirm("Replace this workload with the example?")) update(sample);}}>Load example</button></div>
-        <label>Provider and model<select value={line.model} onChange={e=>update({...line,model:e.target.value})}>
+        <label>Provider and model<select value={line.model} onChange={e=>update(selectModel(line,e.target.value))}>
           {providers.map(provider=><optgroup key={provider} label={provider}>
             {models.filter(m=>m.provider===provider).map(m=><option key={m.name} value={m.name}>{provider} · {m.name}</option>)}
           </optgroup>)}</select></label>
@@ -123,7 +123,7 @@ export default function Home() {
                 Keep difficult calls on the current model</label>
               <p className="hint">Unchecked allows a full switch. At 100% easy, all calls can move.</p>
             </>}
-            {field==="hits" && <p className="hint">Share of synchronous calls that reuse the exact prefix within its cache lifetime. Use observed hits where possible. Leave at 0 if unsure.</p>}
+            {field==="hits" && <p className="hint">Share of synchronous calls that reuse the exact prefix within its cache lifetime. Use observed hits where possible. Leave at 0 if unsure. Changing models resets this rate.</p>}
           </div>;
         })}
         <details>
@@ -221,7 +221,7 @@ export default function Home() {
         const difference = Math.abs(cost - selected.monthly);
         return <div className="candidate" key={model.name}>
           <button className="option" aria-pressed={current} disabled={!quality.eligible}
-            onClick={()=>update({...line, model:model.name})}>
+            onClick={()=>update(selectModel(line,model.name))}>
             <strong>{model.name}<br/><small>{model.provider} · {quality.tier}</small></strong>
             <span className="meter" aria-hidden="true"><span style={{width:100*cost/largest+"%"}}/></span>
             <strong>{usd(cost)}</strong>

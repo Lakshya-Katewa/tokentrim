@@ -14,7 +14,7 @@
 
 ## Day 3 — 2026-12-18
 **Hours worked:** Pending final time review.
-**Shipped today:** Verified Supabase table access, checked Resend key permissions and listed Gemini models without generating text. Implemented same-model cache and batch scenarios and a separate 20% Meterline estimate. Added a source-linked quality filter and generated model matrix. Added automatic top-three cost comparisons and separate incremental savings. Added an editable routing simulation with a retention option. Tested the calculator in Chrome and ran 46 automated tests.
+**Shipped today:** Verified Supabase table access, checked Resend key permissions and listed Gemini models without generating text. Implemented same-model cache and batch scenarios and a separate 20% Meterline estimate. Added a source-linked quality filter and generated model matrix. Added automatic top-three cost comparisons and separate incremental savings. Added an editable routing simulation with a retention option. Rechecked all 21 standard price pairs, refreshed Kimi availability, tested the calculator in Chrome and ran 52 automated tests.
 **Learned:** Moving calls into batch can leave just one synchronous call. Recomputing hits after splitting traffic removes a false cache saving in that case.
-**Stuck on:** The initial draft prorated whole-workload cache savings across traffic. Replaced that with separate request groups. Transactional delivery and live AI generation remain untested.
+**Stuck on:** The initial draft prorated whole-workload cache savings across traffic. Replaced that with separate request groups. The audit also caught stale cache assumptions after manual model changes and tiny phantom savings from differently grouped totals. Both now have regression tests. Transactional delivery and live AI generation remain untested.
 **Tomorrow:** Review end-to-end integration and deployment readiness against the December 20 deadline.

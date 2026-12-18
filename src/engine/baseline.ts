@@ -1,4 +1,4 @@
-export const checked = "2026-12-16";
+export const checked = "2026-12-18";
 export const sources = {
   Anthropic: "https://platform.claude.com/docs/en/about-claude/pricing",
   OpenAI: "https://developers.openai.com/api/docs/pricing",
@@ -58,7 +58,7 @@ export function estimate(line: Workload) {
   if (+input + +output < 1 || +input + +output > 200000)
     throw new Error("Use 1 to 200,000 combined tokens for this standard-rate estimate.");
   const peak = line.peak ?? "100";
-  if (!/^\d{1,3}$/.test(peak) || +peak > 100)
+  if (typeof peak !== "string" || !/^\d{1,3}$/.test(peak) || +peak > 100)
     throw new Error("Enter a peak share from 0 to 100.");
   const factor = model.provider === "DeepSeek" ? (1 + Number(peak)/100)/2 : 1;
   const rate = model.longPrompt && +input > model.longPrompt.above ? model.longPrompt : model;
@@ -80,6 +80,11 @@ export type Draft = Workload & {
 export const sample: Draft = {
   ...example, task: tasks[0], quality: qualities[1], prefix: "0", batch: "0",
 };
+
+// Reuse is endpoint-specific, even when both models belong to the same provider.
+export function selectModel(line:Draft, model:string): Draft {
+  return line.model === model ? line : {...line,model,hits:"0"};
+}
 
 export function restoreDraft(raw: string): Draft[] {
   const value = JSON.parse(raw);

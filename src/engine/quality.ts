@@ -91,8 +91,8 @@ export const profiles: Readonly<Record<string,Profile>> = {
     rationale:"JSON output and chat support justify a constrained pilot only. Do not transfer older Flash benchmark scores to the rolling alias."
   },
   "Kimi K3.1 Pro": {
-    scores:[U,U,U,U,U,U], source:"https://www.together.ai/models/kimi-k3-1-pro",
-    rationale:"Host page says coming soon despite a price listing. Exclude until serving availability is confirmed."
+    scores:[U,U,U,B,U,B], source:"https://www.together.ai/models/kimi-k3-1-pro",
+    rationale:"Together now lists availability and long-horizon software engineering. Coding is a named use. Agentic work is an inference from multi-step engineering, so check tool reliability."
   },
   "Muse Spark Open 816B A42B": {
     scores:[B,U,U,U,B,B], source:"https://www.together.ai/models/muse-spark-open",
