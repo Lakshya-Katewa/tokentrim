@@ -114,3 +114,19 @@ Run `node --experimental-strip-types --test tests/intake.test.mjs` for the synth
 61. Convert only complete reviewed records into calculator input and reproduce the $540 example.
 62. Enforce description and request ID limits.
 63. Derive the structured response model enum from the current catalog.
+
+Run `npm test` for tests/limits.test.mjs with synthetic requests.
+
+64. Fail closed on missing configuration, disabled AI, preview deployments and model changes.
+65. Ignore untrusted forwarding headers.
+66. Group IPv6 privacy addresses and normalize mapped IPv4.
+67. Validate origin, method, content type and encoding.
+68. Bound declared and actual request bytes.
+69. Reject malformed and oversized descriptions before reservation.
+70. Handle rate limits, budget exhaustion, duplicates and unexpected decisions.
+71. Block generation on database errors.
+72. Reserve before generation and keep raw descriptions and IPs out of the RPC.
+73. Normalize and hash recipients.
+74. Avoid retries on provider failure.
+
+CI runs `node tests/db/gate.mjs` separately against a fresh disposable PostgreSQL 16 instance. It applies both migrations, checks permissions, replay, limits and expiry, then races 25 connections for the last slot. Never run this fixture against shared data.

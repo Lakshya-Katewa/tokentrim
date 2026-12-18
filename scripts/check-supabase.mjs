@@ -50,3 +50,27 @@ if (process.exitCode !== 1 && process.argv.includes("--tables")) {
     }
   }
 }
+
+if (!process.exitCode && process.argv.includes("--gate")) {
+  const publicKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!publicKey?.startsWith("sb_publishable_")) {
+    console.error("Gate check requires NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.");
+    process.exit(1);
+  }
+  const probe = apikey => fetch(new URL("/rest/v1/rpc/reserve_usage", url), {
+    method: "POST", redirect: "error", signal: AbortSignal.timeout(10000),
+    headers: {apikey, "Content-Type": "application/json"},
+    body: JSON.stringify({p_action:"probe", p_ip_hash:null, p_request_id:null})
+  });
+  try {
+    const server = await probe(key);
+    const client = await probe(publicKey);
+    console.log("Usage gate server", server.status, "anonymous", client.status);
+    if (!server.ok || await server.json() !== "gate_v1" || ![401,403,404].includes(client.status))
+      throw new Error();
+    console.log("Usage gate verified without reserving quota.");
+  } catch {
+    console.error("Unable to verify gate_v1 and anonymous denial. Check migration 202612180002 and grants.");
+    process.exitCode = 1;
+  }
+}

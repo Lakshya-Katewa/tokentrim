@@ -20,3 +20,6 @@
 **Tomorrow:** Review end-to-end integration and deployment readiness against the December 20 deadline.
 
 **Intake and catalog follow-up:** Added three separately priced DeepInfra endpoints, giving 24 billing options across seven providers. The direct DeepSeek API still has two distinct model IDs. Built strict draft and reviewed workload schemas. An ambiguous ticket count must be confirmed as billable calls. All 63 tests passed locally without a Gemini generation request.
+
+**December 18 usage controls**
+Added atomic PostgreSQL reservations and server request checks. All 74 local tests, lint, type checking, production build and local calculator check passed. Supabase accepted the server key but returned HTTP 404 for the new RPC. Hosted verification is pending. AI remains disabled.

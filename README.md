@@ -59,3 +59,11 @@ Use the default chat example with 20% easy and retention enabled. Qwen3.5 9B han
 ## DeepSeek hosting
 
 The [direct API](https://api-docs.deepseek.com/api/list-models) lists Flash and V4 Pro. Old Flash aliases share the current endpoint. The request for three distinct first-party tiers remains an exception. [DeepInfra](https://deepinfra.com/deepseek) separately offers DeepSeek V4 Pro, V3.2 and V4 Flash 0731. Choose the provider that bills the workload. Hosted and direct endpoints have different rates. The catalog counts billing options, not unique model weights.
+
+### Usage limits
+
+After the initial migration, run `supabase/migrations/202612180002_usage_gate.sql` once in Supabase SQL Editor. Verify with `node scripts/check-supabase.mjs --tables --gate`. The probe reserves nothing. Keep AI_ENABLED=false until the production configuration and provider adapter are verified.
+
+Use validatePost and guardWrite before report or lead writes. Use withIntakeBudget for extraction. Production requires the Vercel client IP header and an exact APP_URL origin. The database sees keyed hashes for IPv4 addresses, IPv6 /64 networks and normalized recipients. Each network gets 3 extractions per 10 minutes and 6 per 24 hours, 30 reports per 10 minutes and 3 leads per 10 minutes. Leads also have limits of 3 per recipient per hour and 90 globally per 24 hours.
+
+The RPC serializes reservations in PostgreSQL. It retains AI request IDs to prevent reuse, including after provider timeouts. A $4.50 ceiling permits 12 reservations of $0.37 ($4.44) in 24 hours plus five minutes of overlap. This bounds application reservations only. Use a dedicated project and recheck [Gemini pricing](https://ai.google.dev/gemini-api/docs/pricing) before activation. The estimate assumes Gemini 3.1 Flash-Lite, standard text rates of $0.25/$1.50 per million input/output tokens, up to 1,048,576 input and 65,536 output tokens ($0.360448), one candidate, no tools and no retries.
