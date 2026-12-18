@@ -30,3 +30,19 @@ Run `node scripts/check-live.mjs` or select **Check public calculator** in GitHu
 ## Chrome checks on 2026-12-17
 
 Checked the production build and public deployment in temporary Chrome profiles. Confirmed no horizontal page overflow at 320, 390, 768 and 1440 CSS pixels. On desktop, duplicate the sample to get $2,700. Set the duplicate to 50,000 calls, save and reload to get $2,025. Add an incomplete workload to suppress the total. Restore the saved snapshot and clear local data to return to the $1,350 sample.
+
+## Savings engine
+
+Run `npm test` for tests/savings.test.mjs.
+
+15. Input read savings minus write premiums.
+16. Cold start on single calls.
+17. Break-even protection and minimum cache thresholds.
+18. Mistral cache block rounding.
+19. DeepSeek off-peak cache read pricing.
+20. Partial batch discounts apply to both token directions.
+21. Non-overlapping 75/25 fixture, annualisation and optional commitment.
+22. Full and near-full batching leave no fictitious hits.
+23. Cache-only strategy wins when cheaper.
+24. Invalid and restored hit rate assumptions.
+25. Every catalog entry reconciles calls and dollars across multiple lines and three batch shares.

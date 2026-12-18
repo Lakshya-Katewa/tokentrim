@@ -95,3 +95,11 @@ footer{padding-top:32px;border-top:1px solid #d7ded6}
   nav a{font-size:13px}
   header{gap:4px}
 }
+.share .hint{font-size:13px;margin:6px 0}
+.savings{border-top:1px solid #49706b;margin:22px 0;padding-top:20px}
+.savings h2{font-size:30px;margin:4px 0 18px;color:#baf795}
+.savings .subtotal{border-color:#49706b}
+.savings .subtotal strong{color:white}
+.savings details{border-color:#49706b;padding:14px 0}
+.savings summary{margin:0}
+.savings p{margin:12px 0 0}

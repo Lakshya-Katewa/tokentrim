@@ -11,3 +11,10 @@
 **Learned:** Duplicating the $1,350 workload and reducing the second job to half volume gives $2,025. This provided a browser check that both the saved inputs and combined total survive reloads.
 **Stuck on:** Release details, actual hours, interview bookings and external service setup need confirmation. Kept unfinished savings code separate from production.
 **Tomorrow:** Revisit the schedule after the remaining prerequisites are confirmed.
+
+## Day 3 — 2026-12-18
+**Hours worked:** Pending final time review.
+**Shipped today:** Verified Supabase table access, checked Resend key permissions and listed Gemini models without generating text. Implemented same-model cache and batch scenarios and a separate 20% Meterline estimate. Tested the calculator in Chrome and ran 25 automated tests.
+**Learned:** Moving calls into batch can leave just one synchronous call. Recomputing hits after splitting traffic removes a false cache saving in that case.
+**Stuck on:** The initial draft prorated whole-workload cache savings across traffic. Replaced that with separate request groups. Transactional delivery and live AI generation remain untested.
+**Tomorrow:** Review end-to-end integration and deployment readiness against the December 20 deadline.

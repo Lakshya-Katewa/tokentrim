@@ -14,11 +14,11 @@ Run `npm run lint`, `npm run typecheck` and `npm test`. The example uses 100,000
 
 ## Multiple workloads
 
-Add or duplicate up to ten workloads. Select a workload to edit it or compare prices for that line. The total covers all valid lines and is withheld while any line is incomplete. Drafts and one snapshot are stored in this browser. Task, quality, repeated prefix and delay tolerance are recorded for future optimization. The current estimate uses standard rates.
+Add or duplicate up to ten workloads. Select a workload to edit it or compare prices for that line. The total covers all valid lines and is withheld while any line is incomplete. Drafts and one snapshot are stored in this browser. The baseline uses standard rates. Task and quality are recorded for future model selection.
 
 ## Calculator previews
 
-[Desktop calculator](docs/calculator.png) · [Mobile layout](docs/mobile.png)
+[Desktop calculator](docs/calculator.png) · [Mobile layout](docs/mobile.png) · [Savings example](docs/savings.png)
 
 ## Service configuration
 
@@ -27,3 +27,11 @@ The baseline calculator works without external credentials. For planned integrat
 ### Supabase setup
 
 Run `supabase/migrations/202612180001_initial.sql` once in the project's SQL Editor. The migration creates four new tables in a transaction. It does not replace existing tables. Only backend routes should use SUPABASE_SECRET_KEY. Run `node scripts/check-supabase.mjs` for connectivity or add `--tables` to check server access and anonymous denial using NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. The checks do not read stored rows.
+
+## Reproduce the savings estimate
+
+Start with the Sonnet 4.6 example. Enter 100% repeated prefix, 80% expected cache hits and 25% of calls able to wait. These are illustrative assumptions. The $1,350 list estimate becomes $879.75 per month. Of 75,000 synchronous calls, 60,000 read the prefix and 15,000 pay the cache write rate. That saves $301.50. Batching the other 25,000 calls saves $168.75. Annual savings are $5,643. The optional 20% Meterline illustration applies only to the remaining spend.
+
+We compare caching alone against a split with uncached batch requests and separately calculated synchronous cache hits. Each workload starts cold. Hit rates default to zero. Existing discounts and explicit storage charges are outside this scenario. Use measured eligible prefixes for automatic caches. Unsupported or unverified combinations contribute zero. Model comparisons still show list prices, without task-specific eligibility judgments.
+
+Regenerate pricing references with `node --experimental-strip-types scripts/pricing.mjs > PRICING_SOURCES.md`. Recheck Gemini 4 write fees before January 12, 2027.

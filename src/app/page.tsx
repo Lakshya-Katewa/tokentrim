@@ -1,4 +1,5 @@
 "use client";
+import {savings, pricingRules} from "../engine/savings";
 import {useEffect, useState} from "react";
 import {estimate, sample, tasks, qualities, limit, restoreDraft, summarize, models, sources, providers, checked, type Draft} from "../engine/baseline";
 
@@ -39,6 +40,7 @@ export default function Home() {
     model, cost: estimate({...line, model:model.name}).monthly,
   })).sort((a,b)=>a.cost-b.cost) : [];
   const largest = Math.max(...comparison.map(row=>row.cost));
+  const plan = result ? savings(lines) : null;
   const previous = saved && summarize(saved).total;
   return <main>
     <header><strong><i aria-hidden="true"/> TokenTrim</strong><nav><a href="#compare">Compare</a><a href="#rates">Pricing</a><a href="#faq">FAQ</a></nav></header>
@@ -92,16 +94,17 @@ export default function Home() {
         <label>Quality requirement<select value={line.quality} onChange={e=>update({...line,quality:e.target.value})}>
           {qualities.map(q=><option key={q}>{q}</option>)}
         </select></label>
-        {(["prefix","batch"] as const).map(field=>{
-          const title=field==="prefix"?"Input tokens in a repeated prefix":"Calls that can wait 24 hours";
+        {(["prefix","hits","batch"] as const).map(field=>{
+          const title={prefix:"Input tokens in a repeated prefix",hits:"Expected cache hit rate",batch:"Calls that can wait 24 hours"}[field];
           return <div key={field} className="share">
             <label htmlFor={field}>{title} (%)</label>
             <div className="row">
               <input type="range" aria-label={title+" slider"} min="0" max="100"
                 value={Number(line[field]) || 0} onChange={e=>update({...line,[field]:e.target.value})}/>
-              <input id={field} inputMode="numeric" maxLength={3} value={line[field]}
+              <input id={field} inputMode="numeric" maxLength={3} value={line[field] ?? "0"}
                 onChange={e=>update({...line,[field]:e.target.value})}/>
             </div>
+            {field==="hits" && <p className="hint">Share of synchronous calls that reuse the exact prefix within its cache lifetime. Use observed hits where possible. Leave at 0 if unsure.</p>}
           </div>;
         })}
         <details>
@@ -132,7 +135,24 @@ export default function Home() {
         {rows.map((row,i)=><div className="row" key={i}>
           <span>{i+1} · {lines[i].model}</span>{row.cost ? usd(row.cost.monthly) : "Needs input"}
         </div>)}
-        <p>Standard rates only. Task, quality, repeated prefixes and delay tolerance are saved for optimisation. No discounts applied.</p>
+        {plan && <div className="savings">
+          <small>SAME MODELS · ESTIMATED SAVINGS</small>
+          <h2>{usd(plan.saved)} / month</h2>
+          <div className="row">Prompt caching <strong>{usd(plan.cache)}</strong></div>
+          <div className="row">Batch processing <strong>{usd(plan.batch)}</strong></div>
+          <div className="row subtotal">Optimised monthly cost <strong>{usd(plan.optimized)}</strong></div>
+          <div className="row">Annual savings <strong>{usd(plan.annual)}</strong></div>
+          {plan.saved===0 && <p>No savings from these assumptions. Check your hit rate and delay tolerance.</p>}
+          <details open>
+            <summary>How the estimate works</summary>
+            <p>Compared with uncached, on-demand usage. Existing discounts may reduce actual savings. We compare caching alone with batching delayed calls and caching the rest.</p>
+            {plan.rows.map((item,i)=><p key={i}><strong>{i+1} · {lines[i].model} · {usd(item.optimized)}/mo</strong><br/>{item.note}</p>)}
+          </details>
+          <details>
+            <summary>Optional Meterline estimate</summary>
+            <p>Assuming an extra 20% off the remaining bill, save another {usd(plan.commitment)} per month. Estimated contract cost {usd(plan.contract)}/mo. Excluded from headline savings.</p>
+          </details>
+        </div>}
         <button disabled={!result} onClick={()=>{
           try {
             localStorage.setItem(key+"-report",JSON.stringify(lines));
@@ -184,8 +204,19 @@ export default function Home() {
         </div>)}
       </div>)}
       <p>Calls × (input tokens × input rate + output tokens × output rate) ÷ 1,000,000.</p>
-      <p>Text only. Excludes caching, batch discounts, tools and taxes. Check model limits separately.</p>
+      <p>Standard text rates exclude tools and taxes. Check model limits separately. Cache and batch scenarios are shown separately from list prices.</p>
 
+    </details>
+    <details id="rules">
+      <summary>Cache and batch assumptions</summary>
+      <p>Cache writes include the base input cost. Reads apply only to the shared prefix. Each workload starts with at least one miss. Implicit caches assume no storage fee. A dash means no verified saving is included. Prices use the standard input rate for the applicable prompt length.</p>
+      {models.map(model=>{
+        const {cache,batch}=pricingRules(model);
+        return <p key={model.name}><strong>{model.name}</strong> · Cache {cache ?
+          (cache.minimum>1 ? cache.minimum+" tokens minimum" : "use measured eligible tokens")+
+          ", "+cache.lifetime+", "+cache.write+"× write, "+Number(cache.read.toFixed(5))+"× read" : "—"}
+          {" · Batch "}{batch ? batch+"× input and output" : "—"}</p>;
+      })}
     </details>
     <section id="faq">
       <h2>Frequently asked questions</h2>
