@@ -72,7 +72,7 @@ export const tasks = ["Chat", "Classification / extraction", "Summarisation",
 export const qualities = ["Must stay frontier", "Good enough is fine", "Cheapest that works"];
 export const limit = 10;
 export type Draft = Workload & {
-  task: string; quality: string; prefix: string; batch: string;
+  task: string; quality: string; prefix: string; batch: string; hits?: string;
 };
 export const sample: Draft = {
   ...example, task: tasks[0], quality: qualities[1], prefix: "0", batch: "0",
@@ -87,7 +87,7 @@ export function restoreDraft(raw: string): Draft[] {
     const line = {
       model: row.model, input: row.input, output: row.output, calls: row.calls,
       peak: row.peak ?? "100", task: row.task ?? sample.task,
-      quality: row.quality ?? sample.quality, prefix: row.prefix ?? "0", batch: row.batch ?? "0",
+      quality: row.quality ?? sample.quality, hits: row.hits ?? "0", prefix: row.prefix ?? "0", batch: row.batch ?? "0",
     };
     // Retain unfinished numeric edits across reloads. Validate before calculating.
     if (!tasks.includes(line.task) || !qualities.includes(line.quality) ||
@@ -103,7 +103,7 @@ export function summarize(lines: Draft[]) {
     try {
       if (!tasks.includes(line.task) || !qualities.includes(line.quality))
         throw new Error("Choose a task and quality requirement.");
-      for (const share of [line.prefix,line.batch]) {
+      for (const share of [line.prefix,line.batch,line.hits ?? "0"]) {
         if (!/^\d{1,3}$/.test(share) || Number(share)>100)
           throw new Error("Enter whole percentages from 0 to 100.");
       }

@@ -46,3 +46,54 @@ Only two distinct direct models listed. Legacy Flash names are aliases. Peak hou
 - Muse Spark Open 816B A42B: input $1.25 / output $4.25 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-16
 - Qwen3.5 9B: input $0.17 / output $0.25 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-16
 
+## Optimisation rates
+
+USD per million tokens. Batch prices are standalone. Cache writes include the base input price. DeepSeek writes represent ordinary misses. The 20% Meterline scenario is the fictional assignment assumption.
+
+- Claude Opus 5 prompt caching (5 min): write $6.25 / read $0.5 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-18
+- Claude Opus 5 batch: input $2.5 / output $12.5 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-18
+- Claude Sonnet 4.6 prompt caching (5 min): write $3.75 / read $0.3 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-18
+- Claude Sonnet 4.6 batch: input $1.5 / output $7.5 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-18
+- Claude Haiku 4.5 prompt caching (5 min): write $1.25 / read $0.1 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-18
+- Claude Haiku 4.5 batch: input $0.5 / output $2.5 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-18
+- Claude Fable 5.2 prompt caching (5 min): write $10 / read $0.2 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-18
+- Claude Fable 5.2 batch: input $4 / output $20 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-18
+- Claude Sonnet 5.5 prompt caching (5 min): write $2.5 / read $0.1 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-18
+- Claude Sonnet 5.5 batch: input $1 / output $5 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-18
+- Claude Haiku 5.5 prompt caching (5 min): write $0.125 / read $0.01 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-18
+- Claude Haiku 5.5 batch: input $0.05 / output $0.25 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-18
+- Claude Haiku 5.5 above 100k input prompt caching (5 min): write $0.625 / read $0.05 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-18
+- Claude Haiku 5.5 above 100k input batch: input $0.25 / output $1.25 per 1M tokens — https://platform.claude.com/docs/en/about-claude/pricing — checked 2026-12-18
+- gpt-6.3-astra prompt caching (30 min): write $10 / read $0.4 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-18
+- gpt-6.3-astra batch: input $4 / output $20 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-18
+- gpt-6.2-sol prompt caching (30 min): write $2.5 / read $0.1 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-18
+- gpt-6.2-sol batch: input $1 / output $5 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-18
+- gpt-6.1-terra prompt caching (30 min): write $1.25 / read $0.05 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-18
+- gpt-6.1-terra batch: input $0.5 / output $2.5 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-18
+- gpt-6-luna prompt caching (30 min): write $0.125 / read $0.01 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-18
+- gpt-6-luna batch: input $0.05 / output $0.25 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-18
+- Gemini 4 Carbon prompt caching (implicit): write $4 / read $0.2 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-18
+- Gemini 4 Carbon batch: input $2 / output $10 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-18
+- Gemini 4 Neon prompt caching (implicit): write $3 / read $0.15 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-18
+- Gemini 4 Neon batch: input $1.5 / output $7.5 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-18
+- Gemini 3.5 Flash-Lite batch: input $0.15 / output $1.25 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-18
+- Mistral Large 4 prompt caching (64-token blocks): write $0.7 / read $0.07 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-18
+- Mistral Large 4 batch: input $0.35 / output $1.05 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-18
+- Mistral Small 4 batch: input $0.075 / output $0.3 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-18
+- Ministral 3 (3B) batch: input $0.05 / output $0.05 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-18
+- deepseek-v4-pro prompt caching (automatic): write $1.32 / read $0.044 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-18
+- deepseek-v4-pro off-peak prompt caching (automatic): write $0.66 / read $0.022 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-18
+- deepseek-flash prompt caching (automatic): write $0.3 / read $0.006 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-18
+- deepseek-flash off-peak prompt caching (automatic): write $0.15 / read $0.003 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-18
+- Kimi K3.1 Pro prompt caching (measured hits only): write $2 / read $0.2 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-18
+- Muse Spark Open 816B A42B prompt caching (measured hits only): write $1.25 / read $0.15 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-18
+
+### Eligibility and discount references
+
+- Anthropic — https://platform.claude.com/docs/en/build-with-claude/prompt-caching — checked 2026-12-18
+- OpenAI — https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-18
+- DeepSeek — https://api-docs.deepseek.com/guides/kv_cache/ — checked 2026-12-18
+- Google — https://ai.google.dev/gemini-api/docs/caching — checked 2026-12-18
+- Together — https://docs.together.ai/docs/batch-inference — checked 2026-12-18
+- MistralCache — https://docs.mistral.ai/inference/conversations/advanced/prompt-caching — checked 2026-12-18
+- Mistral — https://docs.mistral.ai/resources/faq — checked 2026-12-18
