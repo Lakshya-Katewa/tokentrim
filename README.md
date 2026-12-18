@@ -2,7 +2,7 @@
 
 [Open TokenTrim on Vercel](https://tokentrim-indol.vercel.app/)
 
-TokenTrim helps developers estimate the monthly cost of language model calls. The first working version compares standard text rates across six providers and saves a local workload snapshot for later review.
+TokenTrim helps developers estimate the monthly cost of language model calls. The first working version compares standard text rates across seven providers and saves a local workload snapshot for later review.
 
 ## Local setup
 
@@ -55,3 +55,7 @@ The combined plan subtracts only the chosen model's discounts from its list cost
 The calculator rounds easy calls down and keeps the remainder on the current model. It assumes identical average lengths, a free rule-based classifier, and equal batch eligibility in each group. It recomputes batch counts and cold starts independently. Compact models are explicitly listed in src/engine/recommend.ts. Both endpoints must meet the same task floor. Compare the cheapest qualifying split with keeping the current model and switching all calls. Prefer the simpler option on a tie. Enable “Keep difficult calls on the current model” to rule out a full switch while difficult calls remain.
 
 Use the default chat example with 20% easy and retention enabled. Qwen3.5 9B handles 20,000 calls for $9.30. Sonnet handles the remaining 80,000 for $1,080. With 100% prefix, 80% hits and 25% batch, the total becomes $713.10. The $260.70 routing contribution measures list-price changes. The incremental benefit against optimising Sonnet alone is $166.65. These figures use different baselines and must never be added. Validate classification errors, latency and provider limits before rollout.
+
+## DeepSeek hosting
+
+The [direct API](https://api-docs.deepseek.com/api/list-models) lists Flash and V4 Pro. Old Flash aliases share the current endpoint. The request for three distinct first-party tiers remains an exception. [DeepInfra](https://deepinfra.com/deepseek) separately offers DeepSeek V4 Pro, V3.2 and V4 Flash 0731. Choose the provider that bills the workload. Hosted and direct endpoints have different rates. The catalog counts billing options, not unique model weights.

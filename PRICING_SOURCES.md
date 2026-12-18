@@ -33,12 +33,22 @@ USD per million tokens, uncached, excluding batch, storage, tools and regional c
 
 ## DeepSeek
 
+[Direct model list](https://api-docs.deepseek.com/api/list-models) · [Release notes](https://api-docs.deepseek.com/updates/).
+
 Only two distinct direct models listed. Legacy Flash names are aliases. Peak hours are weekdays 01:00–04:00 and 06:00–10:00 UTC excluding Chinese public holidays. Default peak share is 100%.
 
 - deepseek-v4-pro (peak): input $1.32 / output $3.96 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-18
 - deepseek-v4-pro (off-peak): input $0.66 / output $1.98 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-18
 - deepseek-flash (peak): input $0.3 / output $1.2 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-18
 - deepseek-flash (off-peak): input $0.15 / output $0.6 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-18
+
+## DeepInfra
+
+Hosted DeepSeek options, in descending standard input price. Pro, V3.2 and Flash 0731 are separate model choices. These are DeepInfra rates. Direct peak hours do not apply.
+
+- DeepSeek V4 Pro (DeepInfra): input $1.3 / output $2.6 per 1M tokens — https://deepinfra.com/deepseek — checked 2026-12-18
+- DeepSeek V3.2: input $0.26 / output $0.38 per 1M tokens — https://deepinfra.com/deepseek — checked 2026-12-18
+- DeepSeek V4 Flash 0731: input $0.06 / output $0.18 per 1M tokens — https://deepinfra.com/deepseek — checked 2026-12-18
 
 ## Together
 
@@ -85,12 +95,15 @@ USD per million tokens. Batch prices are standalone. Cache writes include the ba
 - deepseek-v4-pro off-peak prompt caching (automatic): write $0.66 / read $0.022 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-18
 - deepseek-flash peak prompt caching (automatic): write $0.3 / read $0.006 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-18
 - deepseek-flash off-peak prompt caching (automatic): write $0.15 / read $0.003 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-18
+- DeepSeek V4 Pro (DeepInfra) prompt caching (measured hits only): write $1.3 / read $0.1 per 1M tokens — https://deepinfra.com/deepseek — checked 2026-12-18
+- DeepSeek V3.2 prompt caching (measured hits only): write $0.26 / read $0.13 per 1M tokens — https://deepinfra.com/deepseek — checked 2026-12-18
+- DeepSeek V4 Flash 0731 prompt caching (measured hits only): write $0.06 / read $0.015 per 1M tokens — https://deepinfra.com/deepseek — checked 2026-12-18
 - Kimi K3.1 Pro prompt caching (measured hits only): write $2 / read $0.2 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-18
 - Muse Spark Open 816B A42B prompt caching (measured hits only): write $1.25 / read $0.15 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-18
 
 ### Exclusions
 
-Gemini 3.5 Flash-Lite explicit caching costs $0.03 per million read tokens plus $1 per million stored tokens per hour. No cache savings are credited without storage duration and eligible reuse. Mistral Small 4, Ministral 3 (3B) and Qwen3.5 9B have no verified read rate here. No batch savings are credited for DeepSeek or the selected Together models.
+Gemini 3.5 Flash-Lite explicit caching costs $0.03 per million read tokens plus $1 per million stored tokens per hour. No cache savings are credited without storage duration and eligible reuse. Mistral Small 4, Ministral 3 (3B) and Qwen3.5 9B have no verified read rate here. No batch savings are credited for DeepSeek, DeepInfra or the selected Together models.
 Source: https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-18
 
 ### Eligibility and discount references

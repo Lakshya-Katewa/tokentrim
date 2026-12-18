@@ -58,3 +58,11 @@ test("multiple lines conserve spend across the catalog",()=>{
     }
   }
 });
+
+test("DeepInfra cache rates apply only to measured hits with no batch credit",()=>{
+  for(const [model,input,read] of [["DeepSeek V4 Pro (DeepInfra)",1.3,.1],["DeepSeek V3.2",.26,.13],["DeepSeek V4 Flash 0731",.06,.015]]){
+    const r=quote({model,peak:"0",batch:"100"});
+    near(r.cache,160*(input-read));
+    assert.equal(r.batch,0);
+  }
+});

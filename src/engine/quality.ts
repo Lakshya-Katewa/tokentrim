@@ -90,6 +90,18 @@ export const profiles: Readonly<Record<string,Profile>> = {
     scores:[E,E,U,U,U,U], source:"https://api-docs.deepseek.com/quick_start/pricing/",
     rationale:"JSON output and chat support justify a constrained pilot only. Do not transfer older Flash benchmark scores to the rolling alias."
   },
+  "DeepSeek V4 Pro (DeepInfra)": {
+    scores:[B,B,B,B,B,B], source:"https://deepinfra.com/deepseek-ai/DeepSeek-V4-Pro",
+    rationale:"The hosted model targets advanced reasoning, software and extended tool use. General text capabilities are inferred. Confirm the host's reasoning settings."
+  },
+  "DeepSeek V3.2": {
+    scores:[B,E,E,B,E,B], source:"https://deepinfra.com/deepseek-ai/DeepSeek-V3.2",
+    rationale:"The host describes reasoning and agentic tool use. Chat and programming are adjacent uses. Test labels, compression and factual grounding separately."
+  },
+  "DeepSeek V4 Flash 0731": {
+    scores:[E,E,E,B,E,B], source:"https://deepinfra.com/deepseek-ai/DeepSeek-V4-Flash-0731",
+    rationale:"The July checkpoint targets agentic work with a smaller active parameter count. Coding is an adjacent use. Treat general language tasks as bounded pilots."
+  },
   "Kimi K3.1 Pro": {
     scores:[U,U,U,B,U,B], source:"https://www.together.ai/models/kimi-k3-1-pro",
     rationale:"Together now lists availability and long-horizon software engineering. Coding is a named use. Agentic work is an inference from multi-step engineering, so check tool reliability."

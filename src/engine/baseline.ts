@@ -5,6 +5,7 @@ export const sources = {
   Google: "https://ai.google.dev/gemini-api/docs/pricing",
   Mistral: "https://docs.mistral.ai/inference/pricing",
   DeepSeek: "https://api-docs.deepseek.com/quick_start/pricing/",
+  DeepInfra: "https://deepinfra.com/deepseek",
   Together: "https://www.together.ai/pricing",
 };
 
@@ -37,6 +38,9 @@ export const models: Model[] = [
   { provider: "Mistral", name: "Ministral 3 (3B)", input: 0.1, output: 0.1 },
   { provider: "DeepSeek", name: "deepseek-v4-pro", input: 1.32, output: 3.96 },
   { provider: "DeepSeek", name: "deepseek-flash", input: 0.3, output: 1.2 },
+  { provider: "DeepInfra", name: "DeepSeek V4 Pro (DeepInfra)", input: 1.30, output: 2.60 },
+  { provider: "DeepInfra", name: "DeepSeek V3.2", input: 0.26, output: 0.38 },
+  { provider: "DeepInfra", name: "DeepSeek V4 Flash 0731", input: 0.06, output: 0.18 },
   { provider: "Together", name: "Kimi K3.1 Pro", input: 2, output: 10 },
   { provider: "Together", name: "Muse Spark Open 816B A42B", input: 1.25, output: 4.25 },
   { provider: "Together", name: "Qwen3.5 9B", input: 0.17, output: 0.25 },

@@ -4,6 +4,8 @@ const lines = ["# Standard text pricing", "",
   "USD per million tokens, uncached, excluding batch, storage, tools and regional charges. Estimates compare equal token counts, without capability or context checks. OpenAI uses the short-context standard rate because the calculator caps combined tokens at 200,000, below the 272,000 input threshold.", ""];
 for (const provider of providers) {
   lines.push("## "+provider,"");
+  if (provider==="DeepInfra") lines.push("Hosted DeepSeek options, in descending standard input price. Pro, V3.2 and Flash 0731 are separate model choices. These are DeepInfra rates. Direct peak hours do not apply.","");
+  if (provider==="DeepSeek") lines.push("[Direct model list](https://api-docs.deepseek.com/api/list-models) · [Release notes](https://api-docs.deepseek.com/updates/).","");
   if (provider==="DeepSeek") lines.push("Only two distinct direct models listed. Legacy Flash names are aliases. Peak hours are weekdays 01:00–04:00 and 06:00–10:00 UTC excluding Chinese public holidays. Default peak share is 100%.","");
   for (const m of models.filter(item=>item.provider===provider)) {
     const row = (label, i, o) => lines.push("- "+m.name+label+": input $"+i+" / output $"+o+" per 1M tokens — "+sources[provider]+" — checked "+checked);
@@ -29,7 +31,7 @@ for (const m of models) {
   }
 }
 lines.push("", "### Exclusions", "",
-  "Gemini 3.5 Flash-Lite explicit caching costs $0.03 per million read tokens plus $1 per million stored tokens per hour. No cache savings are credited without storage duration and eligible reuse. Mistral Small 4, Ministral 3 (3B) and Qwen3.5 9B have no verified read rate here. No batch savings are credited for DeepSeek or the selected Together models.",
+  "Gemini 3.5 Flash-Lite explicit caching costs $0.03 per million read tokens plus $1 per million stored tokens per hour. No cache savings are credited without storage duration and eligible reuse. Mistral Small 4, Ministral 3 (3B) and Qwen3.5 9B have no verified read rate here. No batch savings are credited for DeepSeek, DeepInfra or the selected Together models.",
   "Source: "+sources.Google+" — checked "+rulesDate, "", "### Eligibility and discount references", "");
 for (const [name,url] of Object.entries(references)) lines.push("- "+name+" — "+url+" — checked "+rulesDate);
 console.log(lines.join("\n"));

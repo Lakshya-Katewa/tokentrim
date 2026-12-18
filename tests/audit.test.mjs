@@ -17,6 +17,8 @@ const cards = {
   "Gemini 3.5 Flash-Lite":[30,250], "Mistral Large 4":[70,210],
   "Mistral Small 4":[15,60], "Ministral 3 (3B)":[10,10],
   "deepseek-v4-pro":[132,396], "deepseek-flash":[30,120],
+  "DeepSeek V4 Pro (DeepInfra)":[130,260], "DeepSeek V3.2":[26,38],
+  "DeepSeek V4 Flash 0731":[6,18],
   "Kimi K3.1 Pro":[200,1000], "Muse Spark Open 816B A42B":[125,425],
   "Qwen3.5 9B":[17,25],
 };

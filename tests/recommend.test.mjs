@@ -10,7 +10,7 @@ test("returns three distinct options while preserving the starting model",()=>{
   const line=Object.freeze({...sample});
   const row=recommend([line]).rows[0];
   assert.equal(row.current.name,line.model);
-  assert.deepEqual(row.options.map(x=>x.name),["Qwen3.5 9B","Mistral Small 4","Mistral Large 4"]);
+  assert.deepEqual(row.options.map(x=>x.name),["Qwen3.5 9B","Mistral Small 4","DeepSeek V3.2"]);
   assert.equal(row.saved,1303.5);
 });
 test("batch changes the winner despite a more expensive list price",()=>{
@@ -40,9 +40,10 @@ test("a cheap but ineligible baseline stays visible without a compliance claim",
   assert.equal(row.chosen.quality.eligible,false);
 });
 test("keep the current model on a tie",()=>{
-  const row=rank({model:"gpt-6-luna",task:tasks[1],quality:qualities[2],output:"0"});
+  const row=rank({model:"Ministral 3 (3B)",task:tasks[1],quality:qualities[2],output:"1000"});
   assert.equal(row.status,"keep");
   assert.equal(row.options[0].current,true);
+  near(row.options[0].optimized,row.options[1].optimized);
 });
 test("large requests require manual review and invalid drafts block a plan",()=>{
   for(const patch of [{input:"32001"},{output:"4097"}]){

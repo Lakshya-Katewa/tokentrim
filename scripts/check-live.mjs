@@ -14,5 +14,5 @@ const page = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
 for (const marker of ["TokenTrim","Add workload","Quality requirement","$1,350.00"]) {
   assert.ok(page.includes(marker), "Missing calculator content: "+marker);
 }
-assert.ok((page.match(/<optgroup\b/g) ?? []).length >= 6, "Expected six provider groups");
+assert.ok((page.match(/<optgroup\b/g) ?? []).length >= 7, "Expected seven provider groups");
 console.log("Calculator HTML verified at",local ? "local production build" : url);

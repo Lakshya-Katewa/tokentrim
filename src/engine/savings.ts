@@ -24,6 +24,15 @@ export function pricingRules(model: Model) {
     const read = name === "gpt-6-luna" ? 0.1 : 0.05;
     return {batch,cache:{minimum:1024,read,write:1.25,lifetime:"30 min"}};
   }
+  if (provider === "DeepInfra") {
+    const cached = new Map([
+      ["DeepSeek V4 Pro (DeepInfra)",0.10],
+      ["DeepSeek V3.2",0.13],
+      ["DeepSeek V4 Flash 0731",0.015],
+    ]).get(name);
+    if (cached === undefined) return {batch:null,cache:null};
+    return {batch:null,cache:{minimum:1,read:cached/model.input,write:1,lifetime:"measured hits only"}};
+  }
   if (provider === "DeepSeek") {
     // Only credit observed hits. Peak and off-peak read rates scale together.
     return {batch,cache:{minimum:1,read:name==="deepseek-flash" ? 0.006/0.30 : 0.044/1.32,

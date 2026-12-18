@@ -4,8 +4,8 @@ import {execFileSync} from "node:child_process";
 import {readFileSync} from "node:fs";
 import {models,providers,example,estimate} from "../src/engine/baseline.ts";
 
-test("catalog covers six providers with distinct names and positive prices",()=>{
-  assert.equal(providers.length,6);
+test("catalog covers seven providers with distinct names and positive prices",()=>{
+  assert.equal(providers.length,7);
   assert.equal(new Set(models.map(m=>m.name)).size,models.length);
   for(const provider of providers)
     assert.ok(models.filter(m=>m.provider===provider).length >= (provider==="DeepSeek"?2:3));
@@ -27,4 +27,15 @@ test("Haiku long prompt changes both rates above threshold",()=>{
 test("pricing document matches the published catalog",()=>{
   const rendered=execFileSync(process.execPath,["--experimental-strip-types","scripts/pricing.mjs"],{encoding:"utf8"});
   assert.equal(rendered,readFileSync("PRICING_SOURCES.md","utf8"));
+});
+
+test("hosted DeepSeek has three distinct tariffs isolated from direct discounts",()=>{
+  const hosted=models.filter(m=>m.provider==="DeepInfra");
+  assert.equal(hosted.length,3);
+  for(const model of hosted){
+    const line={...example,model:model.name};
+    assert.equal(estimate({...line,peak:"0"}).monthly,estimate({...line,peak:"100"}).monthly);
+  }
+  assert.deepEqual(models.filter(m=>m.provider==="DeepSeek").map(m=>m.name).sort(),
+    ["deepseek-flash","deepseek-v4-pro"]);
 });

@@ -26,6 +26,9 @@ A strict filter can return no alternatives, especially for chat, extraction, sum
 | Mistral · Ministral 3 (3B) | E | E | U | U | U | U | [Source](https://docs.mistral.ai/models) Compact generalist listing supports trials on constrained dialogue and simple labels only. Require validation on real inputs. |
 | DeepSeek · deepseek-v4-pro | B | B | B | B | B | B | [Source](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro) Max settings report 80.6 SWE Verified, 62.0 CorpusQA 1M and 67.9 Terminal Bench 2.0. Normal API effort may differ. General text tiers are inferred. |
 | DeepSeek · deepseek-flash | E | E | U | U | U | U | [Source](https://api-docs.deepseek.com/quick_start/pricing/) JSON output and chat support justify a constrained pilot only. Do not transfer older Flash benchmark scores to the rolling alias. |
+| DeepInfra · DeepSeek V4 Pro (DeepInfra) | B | B | B | B | B | B | [Source](https://deepinfra.com/deepseek-ai/DeepSeek-V4-Pro) The hosted model targets advanced reasoning, software and extended tool use. General text capabilities are inferred. Confirm the host's reasoning settings. |
+| DeepInfra · DeepSeek V3.2 | B | E | E | B | E | B | [Source](https://deepinfra.com/deepseek-ai/DeepSeek-V3.2) The host describes reasoning and agentic tool use. Chat and programming are adjacent uses. Test labels, compression and factual grounding separately. |
+| DeepInfra · DeepSeek V4 Flash 0731 | E | E | E | B | E | B | [Source](https://deepinfra.com/deepseek-ai/DeepSeek-V4-Flash-0731) The July checkpoint targets agentic work with a smaller active parameter count. Coding is an adjacent use. Treat general language tasks as bounded pilots. |
 | Together · Kimi K3.1 Pro | U | U | U | B | U | B | [Source](https://www.together.ai/models/kimi-k3-1-pro) Together now lists availability and long-horizon software engineering. Coding is a named use. Agentic work is an inference from multi-step engineering, so check tool reliability. |
 | Together · Muse Spark Open 816B A42B | B | U | U | U | B | B | [Source](https://www.together.ai/models/muse-spark-open) Hosted model description covers browsing and multi-agent planning. Conversation and retrieval are adjacent uses. Verify citation accuracy. |
 | Together · Qwen3.5 9B | B | E | E | U | E | E | [Source](https://huggingface.co/Qwen/Qwen3.5-9B) Model card reports IFEval 91.5, LongBench v2 55.2 and BFCL-V4 66.1. Instruction following supports chat. Limit longer contexts and tools to pilots. |
@@ -33,8 +36,8 @@ A strict filter can return no alternatives, especially for chat, extraction, sum
 ## Quality floors and pilot checks
 
 - Must stay frontier — eligible model counts in table order: 0, 0, 0, 4, 0, 2.
-- Good enough is fine — eligible model counts in table order: 15, 11, 11, 13, 11, 13.
-- Cheapest that works — eligible model counts in table order: 20, 19, 15, 13, 14, 17.
+- Good enough is fine — eligible model counts in table order: 17, 12, 12, 16, 12, 16.
+- Cheapest that works — eligible model counts in table order: 23, 22, 18, 16, 17, 20.
 
 Frontier accepts F. Good enough accepts F or B. Cheapest accepts F, B or E.
 

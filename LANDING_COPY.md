@@ -4,7 +4,7 @@
 
 See where your API budget goes.
 
-Compare monthly token costs across six providers using your own traffic. No account required.
+Compare monthly token costs across seven providers using your own traffic. No account required.
 
 **Primary action** — Calculate my costs ↓
 

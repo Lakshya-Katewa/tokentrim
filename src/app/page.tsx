@@ -54,7 +54,7 @@ export default function Home() {
       <div>
         <small>FREE LLM COST CALCULATOR</small>
         <h1>See where your<br/><em>API budget goes.</em></h1>
-        <p>Compare monthly token costs across six providers using your own traffic. No account required.</p>
+        <p>Compare monthly token costs across {providers.length} providers using your own traffic. No account required.</p>
         <a className="cta" href="#calculator">Calculate my costs ↓</a>
       </div>
       <div className="receipt">
@@ -127,7 +127,7 @@ export default function Home() {
           </div>;
         })}
         <details>
-          <summary>DeepSeek peak traffic · {line.peak ?? "100"}%</summary>
+          <summary>DeepSeek direct peak traffic · {line.peak ?? "100"}%</summary>
           <label>Calls during peak hours (%)
             <input inputMode="numeric" maxLength={3} value={line.peak ?? "100"} onChange={e=>update({...line,peak:e.target.value})}/>
           </label>
@@ -237,7 +237,7 @@ export default function Home() {
     </section>
     <details id="rates" open>
       <summary>Standard rates per million tokens</summary>
-      <p>Checked {checked}. DeepSeek shows peak rates. Off-peak rates are 50% lower.</p>
+      <p>Checked {checked}. DeepSeek direct has two models. Its off-peak rates are half the listed peak rates. DeepInfra hosts three DeepSeek alternatives at separate rates.</p>
       {providers.map(provider=><div key={provider}>
         <a href={sources[provider]}>{provider} pricing ↗</a>
         {models.filter(m=>m.provider===provider).map(m=><div key={m.name}>

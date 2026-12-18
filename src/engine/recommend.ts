@@ -25,7 +25,7 @@ function compare(a:Option,b:Option) {
 // Explicit shortlist of compact variants. Price and task eligibility are separate gates.
 export const compact = new Set([
   "Claude Haiku 4.5", "Claude Haiku 5.5", "gpt-6-luna", "Gemini 3.5 Flash-Lite",
-  "Mistral Small 4", "Ministral 3 (3B)", "deepseek-flash", "Qwen3.5 9B",
+  "Mistral Small 4", "Ministral 3 (3B)", "deepseek-flash", "DeepSeek V4 Flash 0731", "Qwen3.5 9B",
 ]);
 
 function splitTraffic(line:Draft, current:Option, eligible:Option[]) {
