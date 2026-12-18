@@ -66,7 +66,7 @@ function cacheScenario(line: Draft, quote: Quote, cache: Cache, calls: number) {
   };
 }
 
-function priceLine(line: Draft, quote: Quote) {
+export function priceLine(line: Draft, quote: Quote) {
   const {monthly,model} = quote;
   const {batch,cache} = pricingRules(model);
   const calls = Number(line.calls);
