@@ -57,3 +57,16 @@ Run `npm test` for tests/quality.test.mjs.
 29. The same model can qualify for extraction and fail for code.
 30. Unknown identifiers, tasks, quality choices and uncertain availability are excluded.
 31. Regenerated MODEL_TIERS.md matches the tracked file.
+
+## Automatic recommendations
+
+Run `npm test` for tests/recommend.test.mjs.
+
+32. Top three distinct options with an immutable sample.
+33. Batch pricing changes the winning model.
+34. A switch removes the old cache and batch amounts.
+35. Strict filters can yield zero or two matches.
+36. A cheap ineligible baseline is flagged.
+37. An equally priced incumbent wins ties.
+38. Oversized requests need review and incomplete drafts cannot generate totals.
+39. All 378 combinations of catalog baseline, task and quality reconcile across two workloads.

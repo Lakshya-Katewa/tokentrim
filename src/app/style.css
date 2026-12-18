@@ -112,3 +112,19 @@ footer{padding-top:32px;border-top:1px solid #d7ded6}
 .candidate summary{margin:0;color:#006859}
 .candidate .option:disabled{opacity:1;color:#536260;cursor:default;background:#edf0eb}
 .candidate small{overflow-wrap:anywhere}
+#recommendations{margin-top:44px;scroll-margin:20px}
+#recommendations h2{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em}
+.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;background:#103b37;color:white;border-radius:18px;padding:24px}
+.totals strong{display:block;color:#baf795;font-size:clamp(21px,2.5vw,31px);letter-spacing:-.035em}
+.totals,.proposal,.breakdown{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.breakdown{padding:12px 0;border-bottom:1px solid #c6d6ce}
+.breakdown .row,.ranked{padding:10px 0}
+.proposal{margin:16px 0;background:white;border-radius:16px;border:1px solid #dae1d9;padding:clamp(16px,3vw,28px)}
+.proposal h3{margin:8px 0;font-size:21px}
+.proposal details{padding:16px 0 0}
+.ranked{border-top:1px solid #e1e9e4}
+.ranked p{margin:6px 0}
+.ranked>span{color:#465d57;font-size:13px}
+#recommendations .row{flex-wrap:wrap}
+#recommendations .warning{border-left:4px solid #9b630c;padding:10px;background:#fff2d7;color:#66420c}
+@media(max-width:740px){.totals{grid-template-columns:1fr;padding:18px}.totals div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}nav{gap:7px}nav a{font-size:12px}}

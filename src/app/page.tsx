@@ -1,13 +1,13 @@
 "use client";
 import {assess} from "../engine/quality";
+import {recommend} from "../engine/recommend";
+import {Recommendations} from "./recommendations";
+import {usd} from "./money";
 import {savings, pricingRules} from "../engine/savings";
 import {useEffect, useState} from "react";
 import {estimate, sample, tasks, qualities, limit, restoreDraft, summarize, models, sources, providers, checked, type Draft} from "../engine/baseline";
 
 const key = "tokentrim-v1";
-function usd(n:number) {
-  return n > 0 && n < .01 ? "<$0.01" : n.toLocaleString("en-US",{style:"currency",currency:"USD"});
-}
 export default function Home() {
   const [showAll,toggleAll] = useState(false);
   const [lines,set] = useState<Draft[]>([sample]);
@@ -46,9 +46,10 @@ export default function Home() {
   const largest = Math.max(0,...visible.map(row=>row.cost));
   const currentQuality = assess(line.model,line.task,line.quality);
   const plan = result ? savings(lines) : null;
+  const alternatives = result ? recommend(lines) : null;
   const previous = saved && summarize(saved).total;
   return <main>
-    <header><strong><i aria-hidden="true"/> TokenTrim</strong><nav><a href="#compare">Compare</a><a href="#rates">Pricing</a><a href="#faq">FAQ</a></nav></header>
+    <header><strong><i aria-hidden="true"/> TokenTrim</strong><nav><a href="#recommendations">Plan</a><a href="#compare">Compare</a><a href="#rates">Pricing</a><a href="#faq">FAQ</a></nav></header>
     <div className="hero">
       <div>
         <small>FREE LLM COST CALCULATOR</small>
@@ -185,6 +186,12 @@ export default function Home() {
         } catch {message("Browser storage could not be cleared.");}
       }}>Clear local data</button>
     </div>
+    <section id="recommendations" aria-labelledby="plan-title">
+      <small>MODEL RECOMMENDATIONS</small>
+      <h2 id="plan-title">Your lowest-cost options</h2>
+      {alternatives ? <Recommendations plan={alternatives} lines={lines}/> :
+        <p>Complete all workloads to see recommendations.</p>}
+    </section>
     <section id="compare" aria-labelledby="comparison">
       <small>MODEL COMPARISON</small>
       <h2 id="comparison">Workload {active+1} · {line.task}</h2>

@@ -39,3 +39,11 @@ Regenerate pricing references with `node --experimental-strip-types scripts/pric
 ## Task quality
 
 The comparison filters list prices using [task-specific evidence](MODEL_TIERS.md). Expand a model's explanation for its source and review the suggested pilot check. Showing excluded prices does not lower the floor. The original model remains editable as a baseline. Regenerate the table after evidence changes with `node --experimental-strip-types scripts/tiers.mjs > MODEL_TIERS.md`.
+
+## Automatic recommendations
+
+[Example report](docs/recommendations.png) · [Quality evidence](MODEL_TIERS.md)
+
+For each valid workload, the calculator filters candidates by task and quality, then sorts by monthly cost after eligible batch pricing and any verified current-model reuse. Ties prefer the current model, then model name. A different endpoint starts at zero cache hits. Keep the original workload for comparison. For the example, Qwen3.5 9B costs $46.50 at list rates. When all calls can wait, Mistral Small 4 drops from $60 to $30, changing the ranking.
+
+The combined plan subtracts only the chosen model's discounts from its list cost. Additional savings compare against already optimising the current models. Never add the two estimates. An unchanged baseline may fail the quality floor. If so, the UI reports the conflict. Above 32,000 combined tokens or 4,096 output tokens per request, automatic switching pauses for manual review. These are conservative application limits, not provider guarantees. Confirm context capacity, features, tokenizer differences and quality on real requests before migration.
