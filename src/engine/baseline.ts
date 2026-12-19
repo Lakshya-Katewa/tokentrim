@@ -1,4 +1,4 @@
-export const checked = "2026-12-18";
+export const checked = "2026-12-19";
 export const sources = {
   Anthropic: "https://platform.claude.com/docs/en/about-claude/pricing",
   OpenAI: "https://developers.openai.com/api/docs/pricing",

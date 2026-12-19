@@ -1,8 +1,9 @@
 import {estimate, summarize, type Draft} from "./baseline.ts";
 
-export const rulesDate = "2026-12-18";
+export const rulesDate = "2026-12-19";
 export const references = {
   Anthropic: "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  OpenAIBatch: "https://developers.openai.com/api/docs/guides/batch",
   OpenAI: "https://developers.openai.com/api/docs/guides/prompt-caching",
   DeepSeek: "https://api-docs.deepseek.com/guides/kv_cache/",
   Google: "https://ai.google.dev/gemini-api/docs/caching",

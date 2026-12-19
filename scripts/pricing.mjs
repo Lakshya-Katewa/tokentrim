@@ -18,6 +18,11 @@ for (const provider of providers) {
   lines.push("");
 }
 lines.push("## Optimisation rates", "", "USD per million tokens. Batch prices are standalone. Cache writes include the base input price. DeepSeek writes represent ordinary misses. The 20% Meterline scenario is the fictional assignment assumption.", "");
+lines.push("### Calculation assumptions", "",
+  "The baseline uses uncached list prices. Enter the shared prefix that qualifies for caching and the observed hit rate on synchronous calls. We allow one cold miss per workload, subtract write premiums and show zero savings when writes outweigh reads. Automatic writes can increase actual costs above the baseline. OpenAI assumes the default 30-minute lifetime and eligible visible tokens.",
+  "",
+  "For direct DeepSeek calls, the estimate assumes the same peak share for hits and misses. Hosted DeepSeek rates have no time multiplier. Mistral Large 4 prefixes are rounded down to whole 64-token blocks. We compare caching alone against batching all eligible calls with caching on the remainder. No call receives both discounts.",
+  "", "### Published rates", "");
 const usd = n => "$"+Number(n.toFixed(8));
 for (const m of models) {
   const {batch,cache}=pricingRules(m);

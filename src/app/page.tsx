@@ -258,7 +258,7 @@ export default function Home() {
     </section>
     <details id="rates" open>
       <summary>Standard rates per million tokens</summary>
-      <p>Checked {checked}. DeepSeek direct has two models. Its off-peak rates are half the listed peak rates. DeepInfra hosts three DeepSeek alternatives at separate rates.</p>
+      <p>Checked {checked}. DeepSeek direct has two models. Its off-peak rates are half the listed peak rates. Set the share of calls during peak hours in Advanced settings. The default is 100% peak. DeepInfra hosts three DeepSeek alternatives at separate rates.</p>
       {providers.map(provider=><div key={provider}>
         <a href={sources[provider]}>{provider} pricing ↗</a>
         {models.filter(m=>m.provider===provider).map(m=><div key={m.name}>
@@ -272,7 +272,7 @@ export default function Home() {
     </details>
     <details id="rules">
       <summary>Cache and batch assumptions</summary>
-      <p>Cache writes include the base input cost. Reads apply only to the shared prefix. Each workload starts with at least one miss. Implicit caches assume no storage fee. A dash means no verified saving is included. Prices use the standard input rate for the applicable prompt length.</p>
+      <p>Cache writes include the base input cost. Reads apply only to the shared prefix. Each workload starts with at least one miss. Use the share of tokens in an eligible, reusable prefix. We count cache savings only when reads outweigh write premiums. For OpenAI, automatic writes can increase actual costs even when projected savings are zero. Implicit caches assume no storage fee. A dash means no verified saving is included. Prices use the standard input rate for the applicable prompt length.</p>
       {models.map(model=>{
         const {cache,batch}=pricingRules(model);
         return <p key={model.name}><strong>{model.name}</strong> · Cache {cache ?

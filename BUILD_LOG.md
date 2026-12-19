@@ -72,3 +72,5 @@ Verified the hosted lead RPC and anonymous denial. Added optional Brevo delivery
 **December 19 accessibility and performance** — Fixed the missing review heading, skipped report heading level and evidence link names. Added a Chrome regression check for five states. Both production routes met all three mobile Lighthouse thresholds in each of three final runs. See TESTS.md for the baseline and results. Manual screen reader testing remains open.
 
 **December 19 recovery states** — Separated draft and snapshot restoration, added first-error navigation and distinguished missing reports from temporary outages. Bound contact availability checks to eight seconds with an explicit retry. Verified malformed responses and retries in Chrome with simulated writes. No email was sent.
+
+**December 19 pricing review** — Rechecked 24 models across seven provider price lists. Standard input and output rates were unchanged. Added independent cache, batch, blended DeepSeek and long-prompt cost checks. The calculator-to-report comparison now runs 2,376 scenarios in the test suite. Clarified the uncached baseline and automatic write charges.
