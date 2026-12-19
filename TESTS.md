@@ -202,3 +202,12 @@ Run `npm test` for tests/dashboard.test.mjs.
 110. Format zero, tiny and near-total reductions without false 100% claims or invalid bar widths.
 
 In the calculator and an existing public report, switch periods by keyboard at 320, 390, 768 and 1440 pixels. Verify both savings amounts, four contribution rows, expandable calculation notes and follow-up anchors. Check that incomplete inputs remove the dashboard. Reopening the old $540 report should still show $6,256.80 in annual savings.
+
+Run `npm test` for tests/option-labels.test.mjs.
+
+111. Show the batch-adjusted winner and compare it with the optimised current model.
+112. Distinguish recommendations for easy and difficult calls from full model changes.
+113. Suppress full-switch endorsements under retention, model limits and quality conflicts.
+114. Distinguish a tie, a sub-cent difference and a recommendation to keep the current model.
+
+Check the example at 320, 390, 768 and 1440 pixels. Expand the price details by keyboard. At 100% batch the winner changes to Mistral Small 4. Reset batch, set easy calls to 20%, then retain the current model for difficult calls. Verify the $1,089.30 split and that no single-model card has a full-switch endorsement. Confirm the frontier-only chat example has no qualifying option.

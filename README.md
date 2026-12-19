@@ -54,7 +54,7 @@ The comparison filters list prices using [task-specific evidence](MODEL_TIERS.md
 
 ## Automatic recommendations
 
-[Example report](docs/recommendations.png) · [Quality evidence](MODEL_TIERS.md)
+[Ranked alternatives](docs/recommendations.png) · [Mobile cards](docs/recommendations-mobile.png) · [Quality evidence](MODEL_TIERS.md)
 
 For each valid workload, the calculator filters candidates by task and quality, then sorts by monthly cost after eligible batch pricing and any verified current-model reuse. Ties prefer the current model, then model name. A different endpoint starts at zero cache hits. Keep the original workload for comparison. For the example, Qwen3.5 9B costs $46.50 at list rates. When all calls can wait, Mistral Small 4 drops from $60 to $30, changing the ranking.
 
