@@ -18,6 +18,12 @@ Add or duplicate up to ten workloads. Select a workload to edit it or compare pr
 
 ## Calculator previews
 
+![Desktop cost comparison with monthly and annual savings](docs/dashboard.png)
+
+[Mobile cost comparison](docs/dashboard-mobile.png)
+
+Switch between monthly and annual estimates to compare costs and the four sources of savings. Annual values assume twelve identical months. Percentages compare savings with the uncached list-price baseline. The longest bar represents the largest absolute contribution in the current plan. Read the signed amounts for increases or reductions. Optional contract discounts are excluded from the headline.
+
 [Plain-English input](docs/description.png) · [Draft review with synthetic data](docs/ai-review.png)
 
 ![Desktop landing page with current and proposed example costs](docs/landing-desktop.png)

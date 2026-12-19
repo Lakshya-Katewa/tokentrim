@@ -4,6 +4,7 @@ import {cache} from "react";
 import {notFound} from "next/navigation";
 import {readReport} from "../../../server/reports";
 import {LinkActions,Reuse} from "../../share";
+import {Results} from "../../results";
 import {Recommendations} from "../../recommendations";
 import {usd} from "../../money";
 
@@ -39,8 +40,9 @@ export default async function Report({params}:Props) {
     <header><strong>TokenTrim</strong><Link href="/">New estimate ↗</Link></header>
     <section id="recommendations">
       <small>PUBLIC REPORT · {created_at.slice(0,10)} UTC</small>
-      <h1>{usd(snapshot.baseline)}<br/><em>current monthly cost</em></h1>
-      <p>Standard USD prices from {snapshot.pricing}. Quality review {snapshot.quality}. Prices and assumptions are frozen at creation.</p>
+      <h1 className="reportHeading">Your cost comparison</h1>
+      <p>Quality review {snapshot.quality}. Prices and assumptions are frozen at creation.</p>
+      <Results plan={plan} baseline={snapshot.baseline} pricing={snapshot.pricing} published/>
       <Recommendations plan={plan} lines={lines}/>
       <p>Keeping the current models and optimising cache and batch alone would cost {usd(snapshot.sameModel)}/month. This is a separate scenario.</p>
       <h2>Inputs and assumptions</h2>
@@ -52,7 +54,7 @@ export default async function Report({params}:Props) {
         <p>{line.strategy==="retain"?"Keep the current model on difficult calls.":"Allow model changes."}</p>
       </article>)}
       <Reuse lines={lines}/>
-      <h2>Anyone with this link can view the report</h2>
+      <h2 id="report-actions">Anyone with this link can view the report</h2>
       <LinkActions url={url}/>
       <LeadForm reportId={(await params).id} saved={plan.saved}/>
     </section>

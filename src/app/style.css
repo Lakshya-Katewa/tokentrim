@@ -139,11 +139,8 @@ footer{padding-top:32px;border-top:1px solid #d7ded6}
 .candidate small{overflow-wrap:anywhere}
 #recommendations{margin-top:44px;scroll-margin:20px}
 #recommendations h2{font-size:clamp(24px,4vw,34px);letter-spacing:-.04em}
-.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;background:#103b37;color:white;border-radius:18px;padding:24px}
-.totals strong{display:block;color:#baf795;font-size:clamp(21px,2.5vw,31px);letter-spacing:-.035em}
-.totals,.proposal,.breakdown{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.breakdown{padding:12px 0;border-bottom:1px solid #c6d6ce}
-.breakdown .row,.ranked{padding:10px 0}
+.proposal{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ranked{padding:10px 0}
 .proposal{margin:16px 0;background:white;border-radius:16px;border:1px solid #dae1d9;padding:clamp(16px,3vw,28px)}
 .proposal h3{margin:8px 0;font-size:21px}
 .proposal details{padding:16px 0 0}
@@ -152,7 +149,7 @@ footer{padding-top:32px;border-top:1px solid #d7ded6}
 .ranked>span{color:#465d57;font-size:13px}
 #recommendations .row{flex-wrap:wrap}
 #recommendations .warning{border-left:4px solid #9b630c;padding:10px;background:#fff2d7;color:#66420c}
-@media(max-width:740px){.totals{grid-template-columns:1fr;padding:18px}.totals div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}nav{gap:7px}nav a{font-size:12px}}
+@media(max-width:740px){nav{gap:7px}nav a{font-size:12px}}
 .split{margin:16px 0;padding:18px;background:#edf6ed;border-radius:12px}
 .split .row{margin-top:10px;font-size:14px}
 .split details{font-size:14px}
@@ -172,12 +169,6 @@ footer{padding-top:32px;border-top:1px solid #d7ded6}
 .intake button:disabled{cursor:not-allowed}
 .intake h2:focus{outline:2px solid #007b68;outline-offset:3px}
 .sharing,.sharing input,#recommendations h1{overflow-wrap:anywhere}.sharing .row{margin:0}
-table.breakdown{width:100%;text-align:left;border-spacing:0 9px}
-.breakdown caption{text-align:left;font-weight:bold;padding-top:18px}
-.breakdown th{font-weight:400;width:30%}
-.breakdown td:nth-child(2){padding:0 12px}
-.breakdown td div{height:10px;border-radius:6px}
-.breakdown td:last-child{text-align:right;font-weight:bold;width:26%}
 .lead{margin:24px 0;border-top:1px solid #dae1d9;padding-top:24px}
 .lead .workloads,.lead details{margin-top:16px}
 .lead fieldset{border:none;margin:0;padding:0;min-width:0}
@@ -258,4 +249,68 @@ table.breakdown{width:100%;text-align:left;border-spacing:0 9px}
   .entryActions button:first-child{width:100%;padding:14px 8px}
   .reviewSummary{gap:2px}
   .intake .link{min-height:44px}
+}
+
+.reportHeading{font-size:clamp(32px,5vw,52px);margin:10px 0}
+.savingsBoard{margin:14px 0;background:white;border:1px solid #d3dfd8;border-radius:20px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.periodHeader,.periodButtons,.nextAction,.planLinks{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.periodHeader{padding:14px 20px;color:#496159;font-size:14px}
+.periodButtons{background:#eef2ec;border-radius:12px;padding:4px;gap:3px}
+.periodButtons button{width:auto;background:transparent;font-size:14px;padding:12px 18px}
+.periodButtons [aria-pressed=true]{background:#103b37;color:white}
+.spendMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#103b37;color:white;margin:0;padding:24px 0}
+.spendMetrics div{padding:0 clamp(12px,1.6vw,22px)}
+.spendMetrics div+div{border-left:1px solid #416965}
+.spendMetrics dt{color:#d5e8e1;font-size:14px}
+.spendMetrics dd{margin:6px 0 0;font-size:clamp(21px,2.3vw,30px);letter-spacing:-.045em;font-weight:bold}
+.spendMetrics div:nth-child(n+3) dd{color:#baf795}
+.contributions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;gap:5%;padding:clamp(18px,3vw,32px)}
+.reduction strong{display:block;font-size:clamp(42px,5vw,62px);letter-spacing:-.065em;line-height:1.2;color:#006859}
+.reduction p{font-size:14px;margin:8px 0 0}
+.contributions table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+.contributions caption{font-size:17px;font-weight:bold;text-align:left;margin-bottom:6px}
+.contributions th,.contributions td{padding:8px 0}
+.contributions th{font-weight:400;width:30%}
+.contributions td:last-child{text-align:right;font-weight:bold;width:25%}
+.sourceTrack{margin:0 12px;background:#e7efea;border-radius:8px;overflow:hidden}
+.sourceTrack div{height:12px;background:#007b68}
+.sourceTrack .negative{background:#a4411b}
+.mathNotes{padding:16px clamp(18px,3vw,32px)}
+.mathNotes summary{margin:0;color:#006859}
+.mathNotes dl{display:grid;gap:12px}
+.mathNotes dt{font-weight:bold}
+.mathNotes dd{margin:0;color:#496159}
+.nextAction{background:#e2eee4;border-radius:16px;padding:20px 24px;gap:18px}
+.nextAction div{flex:1 1 360px}
+.nextAction h3{font-size:19px;letter-spacing:-.03em;margin:0}
+.nextAction p{margin:5px 0 0;font-size:14px;color:#354e48}
+.nextAction a{padding:13px 16px;background:#103b37;color:white;border-radius:10px;text-decoration:none}
+.planLinks{margin:14px 0 30px}
+.planLinks a{padding:10px 0}
+#share-report,#report-actions{scroll-margin:22px}
+#recommendations .nextAction+h2{margin-top:30px}
+@media(max-width:850px){
+  .spendMetrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 0;padding:18px 0}
+  .spendMetrics div:nth-child(3){border:none}
+  .spendMetrics dt{font-size:13px}
+  .spendMetrics dd{font-size:clamp(18px,4.9vw,26px)}
+}
+@media(max-width:660px){
+  .contributions{display:block}
+  .reduction{margin-bottom:20px}
+  .reduction p{margin-top:4px}
+  .periodHeader{padding:14px}
+  .periodButtons{flex:1 0 100%}
+  .periodButtons button{flex:1;padding:12px 8px}
+  .contributions table{font-size:13px}
+  .contributions th{width:36%}
+  .contributions td:last-child{width:30%}
+  .sourceTrack{margin:0 8px}
+  .nextAction{padding:18px}
+  .nextAction a{text-align:center;width:100%}
+}
+@media(max-width:370px){
+  .spendMetrics{grid-template-columns:1fr;gap:6px}
+  .spendMetrics div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .spendMetrics dd{margin:0}
 }

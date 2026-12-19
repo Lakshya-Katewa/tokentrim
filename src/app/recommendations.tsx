@@ -20,31 +20,9 @@ function decision(row:Row) {
 }
 
 export function Recommendations({plan,lines}:{plan:Recommendation;lines:Draft[]}) {
-  const contributions = [
-    ["Model changes",plan.modelDelta],["Routing",plan.routing],
-    ["Prompt caching",plan.cache],["Batch processing",plan.batch]
-  ] as const;
-  const largest=Math.max(...contributions.map(([,amount])=>Math.abs(amount)));
-  const unresolved=plan.rows.some(row=>!row.chosen.quality.eligible || row.status==="review");
   return <>
-    <p>One combined estimate from uncached list prices. It already includes applicable cache and batch savings.</p>
-    <div className="totals">
-      <div>Proposed monthly cost<strong>{usd(plan.optimized)}</strong></div>
-      <div>Monthly savings<strong>{usd(plan.saved)}</strong></div>
-      <div>Annual savings<strong>{usd(plan.annual)}</strong></div>
-    </div>
-    {unresolved && <p className="warning">Some workloads need review. Their current models remain in the estimate without a quality endorsement.</p>}
-    <table className="breakdown">
-      <caption>Monthly savings by source</caption>
-      <tbody>{contributions.map(([label,amount])=><tr key={label}>
-        <th scope="row">{label}</th>
-        <td aria-hidden="true"><div style={{width:(largest?Math.abs(amount)/largest*100:0)+"%",
-          background:amount<0?"#a64424":"#007b68"}}/></td>
-        <td>{amount<0?"−":""}{usd(Math.abs(amount))}</td>
-      </tr>)}</tbody>
-    </table>
-    {!largest && <p>No additional savings under these assumptions.</p>}
-    <p>Model selection and routing contribute {usd(plan.extra)}/mo beyond keeping and optimising your current models. A hypothetical extra 20% Meterline discount would bring the bill to {usd(plan.contract)}/mo.</p>
+    <h2>Workload recommendations</h2>
+    <p>Model selection and routing save {usd(plan.extra)}/mo beyond optimising the current models. This amount is already included in the total.</p>
     {plan.rows.map((row,index)=><div className="proposal" key={index}>
       <small>WORKLOAD {index+1} · {lines[index].task}</small>
       <h3>{row.current.name} {row.status==="switch" && <>→ {row.chosen.name}</>}</h3>

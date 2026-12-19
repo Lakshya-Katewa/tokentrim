@@ -11,7 +11,7 @@ async function fetchPage() {
 const local = process.argv.includes("--local");
 const html = local ? await readFile(".next/server/app/index.html","utf8") : await fetchPage();
 const page = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
-for (const marker of ["TokenTrim","Find savings in","Calculate my costs","Describe in English","Potential savings","Add workload","Quality requirement","$1,350.00"]) {
+for (const marker of ["TokenTrim","Find savings in","Calculate my costs","Describe in English","Potential savings","Your cost comparison","ESTIMATED REDUCTION","How these savings add up","Add workload","Quality requirement","$1,350.00"]) {
   assert.ok(page.includes(marker), "Missing calculator content: "+marker);
 }
 assert.ok((page.match(/<optgroup\b/g) ?? []).length >= 7, "Expected seven provider groups");

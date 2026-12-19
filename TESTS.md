@@ -194,3 +194,11 @@ For browser regression, use a clean profile at 320, 390, 768 and 1440 pixels. Pa
 107. tests/review.test.mjs distinguishes invalid edits from stated zero percentages. Run both with npm test.
 
 For the review UI, intercept intake requests with synthetic data. Check the progress indicator and cancel a delayed response. Return to the description from review and verify its contents. Reorder two workloads with a missing monthly call count and check keyboard focus after Go to first issue. Paste 40,000 and dismiss the discard prompt. Confirm the edit remains. Check existing storage before applying, then test both replacement and append.
+
+Run `npm test` for tests/dashboard.test.mjs.
+
+108. Reconcile monthly and annual contribution totals against a multi-workload baseline.
+109. Preserve signed contributions and saved totals when switching periods.
+110. Format zero, tiny and near-total reductions without false 100% claims or invalid bar widths.
+
+In the calculator and an existing public report, switch periods by keyboard at 320, 390, 768 and 1440 pixels. Verify both savings amounts, four contribution rows, expandable calculation notes and follow-up anchors. Check that incomplete inputs remove the dashboard. Reopening the old $540 report should still show $6,256.80 in annual savings.

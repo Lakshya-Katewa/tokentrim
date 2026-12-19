@@ -4,6 +4,7 @@ import {Share} from "./share";
 import {Intake,type EntryControls} from "./intake";
 import {assess} from "../engine/quality";
 import {recommend} from "../engine/recommend";
+import {Results} from "./results";
 import {Recommendations} from "./recommendations";
 import {usd} from "./money";
 import {savings, pricingRules} from "../engine/savings";
@@ -195,12 +196,15 @@ export default function Home() {
         } catch {message("Browser storage could not be cleared.");}
       }}>Clear local data</button>
     </div>
-    {result && <Share key={JSON.stringify(lines)} lines={lines}/>}
     <section id="recommendations" aria-labelledby="plan-title">
-      <small>MODEL RECOMMENDATIONS</small>
-      <h2 id="plan-title">Your lowest-cost options</h2>
-      {alternatives ? <Recommendations plan={alternatives} lines={lines}/> :
-        <p>Complete all workloads to see recommendations.</p>}
+      <small>{isExample?"EXAMPLE":"SAVINGS PLAN"} · {lines.length} WORKLOAD{lines.length===1?"":"S"}</small>
+      <h2 id="plan-title">Your cost comparison</h2>
+      {alternatives && result ? <>
+        <Results plan={alternatives} baseline={result.monthly} pricing={checked}/>
+        <div className="planLinks"><a href="#calculator">↑ Edit workloads</a><a href="#compare">Compare model prices ↓</a></div>
+        <Recommendations plan={alternatives} lines={lines}/>
+        <div id="share-report"><Share key={JSON.stringify(lines)} lines={lines}/></div>
+      </> : <p>Complete all workloads to see recommendations.</p>}
     </section>
     <section id="compare" aria-labelledby="comparison">
       <small>MODEL COMPARISON</small>
