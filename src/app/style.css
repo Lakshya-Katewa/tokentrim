@@ -344,3 +344,79 @@ footer{padding-top:32px;border-top:1px solid #d7ded6}
 .pilotCheck{margin:16px 0 0;border-left:3px solid #138677;padding:8px 12px;background:#edf6ee;font-size:14px}
 @media(min-width:741px) and (max-width:880px){.optionGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.ranked{padding:12px}}
 @media(max-width:740px){.optionGrid{grid-template-columns:1fr}.ranked h4{margin-top:6px}.quote{margin-top:10px}}
+
+.reportPage #recommendations{margin-top:30px}
+.reportIntro{margin:0 0 18px;max-width:700px}
+.reportPage .siteHeader a{text-align:right;padding:10px 0}
+#report-actions{background:#e4eee5;border:1px solid #d1e1d6;border-radius:16px;padding:18px 20px}
+#report-actions p{margin:0;font-size:14px;color:#294e45}
+.linkTools{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+.linkTools input{flex:1 1 220px;min-width:0;margin:0;height:46px;font-size:15px;text-overflow:ellipsis}
+.linkTools button{width:auto;min-height:46px;font-size:14px;padding:10px 16px;background:white;border:1px solid #afc4bc}
+.linkTools button:first-of-type{background:#103b37;color:white;border-color:#103b37}
+.linkActions [role=status]:not(:empty){display:block;color:#145343;font-size:14px;margin-top:8px}
+.reportNav{margin:10px 0 0;gap:18px;flex-wrap:wrap}
+.reportNav a{padding:12px 0;text-decoration:underline;text-underline-offset:4px}
+.reportPage :is(#costs,#decisions,#assumptions,#contact){scroll-margin:18px}
+.reportPage .savingsBoard{margin-top:0}
+.otherScenario{font-size:14px}
+#decisions,#assumptions{margin-top:38px}
+.reportInput dl{margin:18px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.reportInput dl div{border-top:1px solid #dae1d9;padding-top:10px}
+.reportInput dt{color:#496159;font-size:14px}
+.reportInput dd{font-size:19px;font-weight:bold;margin:4px 0 0}
+.reportReuse{margin-top:24px;background:#e4eee5;border-radius:16px;padding:24px}
+.reportReuse button{width:auto;background:#103b37;color:white}
+.printSource{display:none}
+@media(max-width:760px){
+  .linkTools input{flex-basis:100%;font-size:16px}
+  .linkTools button{flex:1 1 auto;padding:10px}
+  .reportInput dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .reportNav{gap:12px}
+  #report-actions{padding:14px}
+}
+@media print{
+  @page{margin:14mm}
+  body:has(.reportPage){background:white}
+  .reportPage{padding:0;max-width:none;font-size:10pt;color:#111}
+  .reportPage :is(button,.siteHeader a,.reportNav,#report-actions,#contact,.reportReuse,.nextAction,.periodButtons,.mathNotes,.priceDetail){display:none}
+  .reportPage #recommendations{margin-top:14pt}
+  .reportPage .siteHeader{padding:0 0 8pt}
+  .reportPage .siteHeader i{display:none}
+  .reportPage #recommendations{display:flex;flex-direction:column}
+  .reportPage #assumptions{order:1;margin-top:10pt}
+  .reportPage #decisions{order:2;break-before:page;margin-top:0}
+  .reportPage .otherScenario{margin:4pt 0}
+  .reportPage .reportInput dl{grid-template-columns:repeat(4,minmax(0,1fr));gap:7pt;margin-top:5pt}
+  .reportPage .reportInput dt{font-size:9pt}
+  .reportPage .reportInput dd{font-size:11pt}
+  .reportPage .reportInput dl div{padding-top:4pt}
+  .reportPage .recommendation{break-inside:avoid}
+  .reportPage .proposal{margin:6pt 0}
+  .reportPage .proposal p{margin:5pt 0}
+  .reportPage .shortlist{padding-top:6pt}
+  .reportPage .shortlist>summary{margin:0}
+  .reportPage .rankHead{min-height:0}
+  .reportPage .ranked a{font-size:9pt}
+  .reportPage .ranked p{font-size:9pt}
+  .reportPage .optionGrid{margin:6pt 0}
+  .reportPage .reportIntro{display:none}
+  .reportPage h1{font-size:24pt}
+  .reportPage #recommendations h2{font-size:16pt}
+  .reportPage :is(h1,h2,h3,h4,summary){break-after:avoid}
+  .reportPage :is(.savingsBoard,.ranked,.reportInput,.split,.lineQuote){break-inside:avoid}
+  .reportPage .spendMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:white;color:#111;padding:8pt;gap:8pt;border-block:1px solid #999}
+  .reportPage .spendMetrics div{border:0;display:block}
+  .reportPage .spendMetrics div :is(dt,dd){color:#111}
+  .reportPage .spendMetrics dd{font-size:16pt}
+  .reportPage .contributions{display:grid;padding:12pt}
+  .reportPage .reduction strong{font-size:28pt}
+  .reportPage .sourceTrack,.reportPage .splitBar{print-color-adjust:exact}
+  .reportPage .optionGrid{grid-template-columns:1fr;gap:6pt}
+  .reportPage .ranked{display:block;padding:8pt}
+  .reportPage .ranked :is(h4,.tierLine,.quote,.delta){display:inline-block;margin:2pt 8pt 2pt 0;font-size:10pt}
+  .reportPage .quote strong{font-size:12pt}
+  .reportPage .ranked p{margin:4pt 0}
+  .reportPage .proposal{padding:10pt}
+  .reportPage .printSource{display:block;overflow-wrap:anywhere;font-size:9pt;margin:0 0 6pt}
+}

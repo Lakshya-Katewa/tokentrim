@@ -23,8 +23,8 @@ export function Results({plan,baseline,pricing,published=false}:Props) {
           "Compare the shortlisted models on representative requests before moving traffic."}</p>
         {followUp==="callback" && <p>With a hypothetical extra 20% off the proposed bill, the estimate would be {usd(plan.contract)}/mo. This scenario is separate from the savings above.</p>}
       </div>
-      <a href={published?"#report-actions":"#share-report"}>{published?
-        followUp==="callback"?"Callback options ↓":followUp==="price_alert"?"Price-drop options ↓":"Share report ↓":
+      <a href={published?(followUp?"#contact":"#report-actions"):"#share-report"}>{published?
+        followUp==="callback"?"Callback options ↓":followUp==="price_alert"?"Price-drop options ↓":"Share report ↑":
         "Share & follow up ↓"}</a>
     </div>
   </>;

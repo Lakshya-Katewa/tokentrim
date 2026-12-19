@@ -105,3 +105,9 @@ Set MAIL_PROVIDER=brevo, BREVO_API_KEY and MAIL_FROM privately. Keep MAIL_ENABLE
 ### Gemini production intake
 
 Use a dedicated project. Set LLM_MODEL to gemini-3.1-flash-lite and add LLM_API_KEY as a sensitive production variable. AI_ENABLED=true enables the production route. Set it to false and redeploy to suspend extraction. Keep previews disabled. Free-tier AI is for adult professional users in supported countries. The server checks Vercel's country header before reserving usage and declines unknown locations. Review [regional availability](https://ai.google.dev/gemini-api/docs/available-regions) and [Gemini service terms](https://ai.google.dev/gemini-api/terms) when updating the allowlist. Google may review free-tier text. Omit confidential and personal information. Manual entry and the offline example require no Gemini request.
+
+### Public report walkthrough
+
+[Open the synthetic report](https://tokentrim-indol.vercel.app/r/19a69d1f-b7ee-4356-a9f0-4c037df7282e) · [Desktop](docs/public-report.png) · [Mobile](docs/public-mobile.png) · [Preview image](docs/social-preview.png) · [Sample PDF](docs/sample-report.pdf)
+
+Use Copy link or the browser share menu where available. Print / Save PDF opens the browser print dialog. The printed report includes the public link, assumptions and model shortlist. Keep the link and PDF away from anyone who should not see your usage. Choosing Use these inputs asks before replacing your local draft and uses the current catalog.

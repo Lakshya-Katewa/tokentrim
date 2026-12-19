@@ -21,10 +21,10 @@ export async function generateMetadata({params}:Props) {
   if(!report) return {title:"Report temporarily unavailable · TokenTrim",robots:{index:false,follow:false}};
   const {url,snapshot}=report;
   const title=usd(snapshot.plan.annual)+" estimated annual savings · TokenTrim";
-  const description="Monthly API costs and model recommendations for "+snapshot.lines.length+" workload(s).";
+  const description="Estimated monthly API cost from "+usd(snapshot.baseline)+" to "+usd(snapshot.plan.optimized)+". Compare models, savings and trade-offs.";
   const images=[{url:url+"/opengraph-image",width:1200,height:630,alt:title}];
   return {title,description,robots:{index:false,follow:false},alternates:{canonical:url},
-    openGraph:{title,description,url,images},twitter:{card:"summary_large_image" as const,title,description,images}};
+    openGraph:{title,description,url,images,siteName:"TokenTrim",type:"website"},twitter:{card:"summary_large_image" as const,title,description,images}};
 }
 
 export default async function Report({params}:Props) {
@@ -36,27 +36,60 @@ export default async function Report({params}:Props) {
   </main>;
   const {url,created_at,snapshot}=report;
   const {lines,plan}=snapshot;
-  return <main>
-    <header><strong>TokenTrim</strong><Link href="/">New estimate ↗</Link></header>
-    <section id="recommendations">
-      <small>PUBLIC REPORT · {created_at.slice(0,10)} UTC</small>
-      <h1 className="reportHeading">Your cost comparison</h1>
-      <p>Quality review {snapshot.quality}. Prices and assumptions are frozen at creation.</p>
-      <Results plan={plan} baseline={snapshot.baseline} pricing={snapshot.pricing} published/>
-      <Recommendations plan={plan} lines={lines}/>
-      <p>Keeping the current models and optimising cache and batch alone would cost {usd(snapshot.sameModel)}/month. This is a separate scenario.</p>
-      <h2>Inputs and assumptions</h2>
-      {lines.map((line,i)=><article className="proposal" key={i}>
-        <small>WORKLOAD {i+1} · {line.task}</small>
-        <h3>{line.model}</h3>
-        <p>{Number(line.calls).toLocaleString("en-US")} calls/month · {line.input} input and {line.output} output tokens per call</p>
-        <p>{line.quality} · {line.prefix}% shared prefix · {line.hits}% cache hits · {line.batch}% batch eligible · {line.easy}% easy traffic · {line.peak}% peak traffic</p>
-        <p>{line.strategy==="retain"?"Keep the current model on difficult calls.":"Allow model changes."}</p>
-      </article>)}
-      <Reuse lines={lines}/>
-      <h2 id="report-actions">Anyone with this link can view the report</h2>
-      <LinkActions url={url}/>
-      <LeadForm reportId={(await params).id} saved={plan.saved}/>
+  const date=new Date(created_at).toISOString().slice(0,10);
+  return <main className="reportPage">
+    <header className="siteHeader">
+      <strong><i aria-hidden="true"/> TokenTrim</strong>
+      <Link href="/#calculator">Try your own workload ↗</Link>
+    </header>
+    <section id="recommendations" aria-labelledby="reportHeading">
+      <small>PUBLIC REPORT · {date} UTC</small>
+      <h1 id="reportHeading" className="reportHeading">LLM cost report</h1>
+      <p className="printSource">Public report · {url}</p>
+      <p className="reportIntro">{lines.length} workload{lines.length===1?"":"s"} · Prices and estimates reflect the original calculation. Opening this report leaves your calculator draft unchanged.</p>
+      <section id="report-actions" aria-label="Sharing and printing">
+        <p>Anyone with this link can see models, usage and costs. Contact details and original descriptions are excluded.</p>
+        <LinkActions url={url} printable/>
+      </section>
+      <nav aria-label="Report sections" className="reportNav">
+        <a href="#costs">Costs</a><a href="#decisions">Recommendations</a><a href="#assumptions">Inputs</a>
+      </nav>
+      <div id="costs">
+        <Results plan={plan} baseline={snapshot.baseline} pricing={snapshot.pricing} published/>
+      </div>
+      <p className="otherScenario">Keeping the current models and applying only cache and batch discounts would cost <strong>{usd(snapshot.sameModel)}/month</strong>. This is a separate scenario.</p>
+      <div id="contact">
+        <LeadForm reportId={(await params).id} saved={plan.saved}/>
+      </div>
+      <section id="decisions" aria-label="Workload decisions">
+        <Recommendations plan={plan} lines={lines}/>
+      </section>
+      <section id="assumptions" aria-labelledby="assumptions-title">
+        <small>CALCULATION DETAILS</small>
+        <h2 id="assumptions-title">Inputs and assumptions</h2>
+        <p>Quality ratings reviewed {snapshot.quality} · Cache and batch rules checked {snapshot.rules}</p>
+        {lines.map((line,i)=><article className="proposal reportInput" key={i}>
+          <small>WORKLOAD {i+1} · {line.task}</small>
+          <h3>{line.model}</h3>
+          <p>{line.quality} · {line.strategy==="retain"?"Keep difficult calls on the current model":"Allow model changes"}</p>
+          <dl>
+            <div><dt>Calls / month</dt><dd>{Number(line.calls).toLocaleString("en-US")}</dd></div>
+            <div><dt>Input tokens / call</dt><dd>{Number(line.input).toLocaleString("en-US")}</dd></div>
+            <div><dt>Output tokens / call</dt><dd>{Number(line.output).toLocaleString("en-US")}</dd></div>
+            <div><dt>Repeated prefix</dt><dd>{line.prefix}%</dd></div>
+            <div><dt>Cache hit rate</dt><dd>{line.hits}%</dd></div>
+            <div><dt>Batch eligible</dt><dd>{line.batch}%</dd></div>
+            <div><dt>Easy calls</dt><dd>{line.easy}%</dd></div>
+            <div><dt>DeepSeek peak share</dt><dd>{line.peak}%</dd></div>
+          </dl>
+        </article>)}
+      </section>
+      <div className="reportReuse">
+        <h2>Run your own comparison</h2>
+        <p>Use these inputs with current prices. You’ll be asked before your local draft is replaced. This public report stays unchanged.</p>
+        <Reuse lines={lines}/>
+        <a href="#report-actions">Back to sharing ↑</a>
+      </div>
     </section>
   </main>;
 }

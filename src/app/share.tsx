@@ -1,23 +1,65 @@
 "use client";
-import {useRef,useState} from "react";
+import {useEffect,useRef,useState} from "react";
 import {LeadForm} from "./lead-form";
 import {reportInput} from "../contracts/report";
 import {restoreDraft,type Draft} from "../engine/baseline";
 import {usd} from "./money";
 
-export function LinkActions({url}:{url:string}) {
+export function LinkActions({url,printable=false}:{url:string;printable?:boolean}) {
   const [notice,setNotice]=useState("");
+  const [native,setNative]=useState(false);
   const field=useRef<HTMLInputElement>(null);
-  return <>
-    <input ref={field} readOnly aria-label="Public report URL" value={url} onFocus={e=>e.target.select()}/>
-    <div className="row">
-      <button className="link" onClick={async()=>{
-        try {await navigator.clipboard.writeText(url);setNotice("Copied.");}
-        catch {field.current?.focus();field.current?.select();setNotice("Link selected. Copy it manually.");}
-      }}>Copy link</button>
-      <span role="status">{notice}</span>
+  useEffect(()=>{
+    const frame=requestAnimationFrame(()=>setNative(typeof navigator.share==="function"));
+    return ()=>cancelAnimationFrame(frame);
+  },[]);
+  useEffect(()=>{
+    if(!printable) return;
+    let collapsed:HTMLDetailsElement[]=[];
+    function expand() {
+      if(collapsed.length) return;
+      collapsed=Array.from(document.querySelectorAll<HTMLDetailsElement>(".reportPage .shortlist:not([open])"));
+      for(const list of collapsed) list.open=true;
+    }
+    function restore() {
+      for(const list of collapsed) list.open=false;
+      collapsed=[];
+    }
+    window.addEventListener("beforeprint",expand);
+    window.addEventListener("afterprint",restore);
+    return ()=>{
+      window.removeEventListener("beforeprint",expand);
+      window.removeEventListener("afterprint",restore);
+    };
+  },[printable]);
+  function selectLink() {
+    field.current?.focus();
+    field.current?.select();
+    setNotice("Link selected. Copy it manually.");
+  }
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setNotice("Report link copied.");
+    } catch {selectLink();}
+  }
+  async function share() {
+    setNotice("");
+    try {
+      await navigator.share({title:"TokenTrim · LLM cost report",url});
+    } catch(error) {
+      if(!(error instanceof Error && error.name==="AbortError")) selectLink();
+    }
+  }
+  return <div className="linkActions">
+    <div className="linkTools">
+      <input ref={field} readOnly aria-label="Public report URL" value={url} onFocus={e=>e.target.select()}/>
+      <button onClick={copy}>Copy link</button>
+      {native && <button onClick={share}>Share</button>}
+      {printable && <button onClick={()=>window.print()}>Print / Save PDF</button>}
     </div>
-  </>;
+    <span role="status">{notice}</span>
+  </div>;
 }
 
 export function Share({lines}:{lines:Draft[]}) {

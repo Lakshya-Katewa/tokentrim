@@ -211,3 +211,7 @@ Run `npm test` for tests/option-labels.test.mjs.
 114. Distinguish a tie, a sub-cent difference and a recommendation to keep the current model.
 
 Check the example at 320, 390, 768 and 1440 pixels. Expand the price details by keyboard. At 100% batch the winner changes to Mistral Small 4. Reset batch, set easy calls to 20%, then retain the current model for difficult calls. Verify the $1,089.30 split and that no single-model card has a full-switch endorsement. Confirm the frontier-only chat example has no qualifying option.
+
+Run `node scripts/check-report.mjs 19a69d1f-b7ee-4356-a9f0-4c037df7282e` against the deployed example. This read-only smoke check verifies public HTML, selected private-field markers, canonical and robots tags, preview URLs, X card type, PNG signature and dimensions.
+
+In Chrome, test clipboard success and denial, simulate the native share API without sending, and cancel draft reuse before accepting. Collapse the shortlist, print to A4, and verify the original collapsed state returns afterward. Check the PDF contains all three model names, the estimate and inputs, without contact forms.
