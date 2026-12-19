@@ -117,3 +117,17 @@ test("production diagnostics identify invalid fields without logging submitted v
   assert.deepEqual(data,{phase:"validation",status:200,elapsedMs:data.elapsedMs,invalid:["model"]});
   assert.ok(Number.isInteger(data.elapsedMs));
 });
+
+test("diagnostics distinguish metadata and empty workloads without exposing untrusted keys",async t=>{
+  const log=t.mock.method(console,"warn",()=>{});
+  const production={...env,NODE_ENV:"production",VERCEL:"1",VERCEL_ENV:"production"};
+  for(const [items,field] of [
+    [[],"workloads"],[[{...job,inferredFields:["quality"]}],"inferredFields"],
+    [[{...job,volumeUnit:"private"}],"volumeUnit"],[[{...job,privateField:"secret"}],"workload"]
+  ]){
+    const outcome=await run(result(items),"allowed",production);
+    assert.equal(outcome.status,502);
+    const data=JSON.parse(log.mock.calls.at(-1).arguments[1]);
+    assert.deepEqual(data.invalid,[field]);
+  }
+});

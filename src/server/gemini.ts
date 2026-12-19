@@ -14,6 +14,9 @@ List inferred non-null editable fields once each in inferredFields. Use [] if no
 Copy task, provider, model and quality labels exactly from the lists below or use null.
 For an unspecified Gemini model, use provider "Google" and model null. For tickets, use volumeUnit "items".
 For sessions or items, set monthlyRequests to null. Preserve explicit zeros.
+Example: "We process 50k invoices monthly with Gemini." One workload:
+{"provider":"Google","model":null,"monthlyRequests":null,"inputTokens":null,"outputTokens":null,"task":null,"quality":null,"repeatedPrefix":null,"batchEligible":null,"inferredFields":["provider"],"volumeUnit":"items"}
+Never put missing fields into inferredFields. Never reuse example values unless supported by the description.
 Return an empty workloads array if no LLM workload is described or more than ten are given.
 Use exact catalog names. A provider family alone leaves model null.
 Billing provider and model pairs: ${JSON.stringify(models.map(m=>[m.provider,m.name]))}
@@ -101,8 +104,11 @@ async function generate(description:string, model:string, signal:AbortSignal, ke
   } catch (error) {
     if (diagnostics) {
       // Never log provider bodies, input text, exception messages or arbitrary keys.
-      const invalid=error instanceof ZodError ? fieldNames.filter(field=>
-        error.issues.some(issue=>issue.path.includes(field))) : [];
+      const invalid=error instanceof ZodError ? [...new Set(error.issues.map(issue=>{
+        const key=issue.path[2];
+        if(key==="volumeUnit" || key==="inferredFields") return key;
+        return fieldNames.find(field=>field===key) ?? (issue.path.length>1?"workload":"workloads");
+      }))] : [];
       console.warn("intake_failure",JSON.stringify({
         phase:signal.aborted?"timeout":error instanceof ZodError?"validation":phase,
         status,elapsedMs:Math.round(performance.now()-start),invalid

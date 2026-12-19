@@ -263,3 +263,9 @@ node "$audit/check-recovery.mjs" http://127.0.0.1:3141
 ```
 
 This test uses an isolated mobile Chrome profile. It corrupts a local draft, checks that the saved snapshot remains available, and checks keyboard focus after selecting an incomplete workload. It simulates a malformed report response, a stalled contact check and a failed submission. Retries must preserve request IDs and email input. All writes are intercepted. The missing report check uses an invalid ID.
+
+### Gemini browser regression
+
+Use the temporary Playwright installation from the accessibility section. Copy `scripts/check-intake.mjs` into that directory and run `node "$audit/check-intake.mjs"`. It intercepts writes and checks the production UI for 403, 429, 502, 503 and 504 responses, preserved text and manual recovery.
+
+Only for an intentional live check, append `--live`. This permits a single synthetic production extraction and can consume one quota reservation even on failure. It expects two drafts, keeps ticket counts separate from API calls, and checks the reviewed $540 example after reload. No report or lead is submitted.
