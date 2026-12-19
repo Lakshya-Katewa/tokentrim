@@ -228,3 +228,27 @@ node "$audit/check-accessibility.mjs" https://tokentrim-indol.vercel.app
 ```
 
 The test checks horizontal overflow at 320, 390, 768 and 1440 CSS pixels and runs axe at 390 and 1440. It exercises keyboard activation and focus during offline review and reads an existing synthetic public report. Non-GET browser requests are blocked. For local testing, pass the running server URL with access to the same report. Automated checks leave screen reader usability for manual review.
+
+### Deployed mobile Lighthouse · 19 December 2026
+
+Lighthouse 12.8.2 in headless Chrome 159 on macOS with simulated mobile throttling. Each run used a fresh profile. Scores are performance / accessibility / best practices, with required minima of 85/90/90. Timing and layout metrics are medians. The first post-change homepage run overlapped a separate browser check. Treat these as lab samples and expect timing variation.
+
+| Commit | Page | Run 1 | Run 2 | Run 3 | Median | Minimum | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|---|---|
+| 9d2141f | home | 99/100/100 | 99/100/100 | 100/100/100 | 99/100/100 | 99/100/100 | 1.94 s | 0.000 | 80 ms |
+| 9d2141f | report | 99/98/100 | 100/98/100 | 100/98/100 | 100/98/100 | 99/98/100 | 1.23 s | 0.000 | 34 ms |
+| f433d6a | home | 94/100/100 | 100/100/100 | 100/100/100 | 100/100/100 | 94/100/100 | 1.75 s | 0.000 | 62 ms |
+| f433d6a | report | 100/100/100 | 100/100/100 | 100/100/100 | 100/100/100 | 100/100/100 | 1.60 s | 0.000 | 19 ms |
+
+To repeat with the temporary installation above, run the following from the same shell.
+
+```sh
+for run in 1 2 3; do
+  for path in / /r/19a69d1f-b7ee-4356-a9f0-4c037df7282e; do
+    "$audit/node_modules/.bin/lighthouse" "https://tokentrim-indol.vercel.app$path" \
+      --chrome-flags="--headless --disable-extensions --no-first-run" \
+      --only-categories=performance,accessibility,best-practices \
+      --output=json --output-path="$audit/run-$run-${path##*/}.json"
+  done
+done
+```
