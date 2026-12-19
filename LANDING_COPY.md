@@ -2,11 +2,15 @@
 
 ## Hero
 
-See where your API budget goes.
+Find savings in your API bill.
 
-Compare monthly token costs across seven providers using your own traffic. No account required.
+Compare 24 models across 7 providers. See how switching models, caching prompts and batching requests could lower your monthly costs.
 
 **Primary action** — Calculate my costs ↓
+
+**Secondary action** — Describe in English
+
+No account required · See results before sharing
 
 ## Social proof (mocked, excluded from production)
 
@@ -16,7 +20,7 @@ Compare monthly token costs across seven providers using your own traffic. No ac
 
 ### Is my data stored?
 
-Drafts and saved snapshots stay in local browser storage. Use Clear local data to remove both on this device.
+Manual drafts and local snapshots stay in browser storage. Creating a public report saves structured usage and estimates online for anyone with the link. Submitting a description sends text to our server and, when enabled, Google Gemini. We keep request IDs and hashed network identifiers for usage limits. Use Clear local data to remove drafts and local snapshots on this device.
 
 ### How accurate is this?
 

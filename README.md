@@ -2,11 +2,11 @@
 
 [Open TokenTrim on Vercel](https://tokentrim-indol.vercel.app/)
 
-TokenTrim helps developers estimate the monthly cost of language model calls. The first working version compares standard text rates across seven providers and saves a local workload snapshot for later review.
+TokenTrim helps developers estimate the monthly cost of language model calls. Enter workloads manually or describe them in English, review costs across seven providers, then share a report with model recommendations and estimated savings.
 
 ## Local setup
 
-Use Node 22.18 and npm. Run `npm ci`, then `npm run dev` and visit http://localhost:3000. This version needs no credentials. For production run `npm run build` then `npm start`. To deploy, import this repository into Vercel with the Next.js preset.
+Use Node 22.18 and npm. Run `npm ci`, then `npm run dev` and visit http://localhost:3000. Manual entry works without credentials. See service configuration below for optional integrations. For production run `npm run build` then `npm start`. To deploy, import this repository into Vercel with the Next.js preset.
 
 ## Verification
 
@@ -14,9 +14,13 @@ Run `npm run lint`, `npm run typecheck` and `npm test`. The example uses 100,000
 
 ## Multiple workloads
 
-Add or duplicate up to ten workloads. Select a workload to edit it or compare prices for that line. The total covers all valid lines and is withheld while any line is incomplete. Drafts and one snapshot are stored in this browser. The baseline uses standard rates. Task and quality are recorded for future model selection.
+Add or duplicate up to ten workloads. Select a workload to edit it or compare prices for that line. The total covers all valid lines and is withheld while any line is incomplete. Drafts and one snapshot are stored in this browser. The baseline uses standard rates. Task and quality determine which models qualify for comparison.
 
 ## Calculator previews
+
+![Desktop landing page with current and proposed example costs](docs/landing-desktop.png)
+
+[Mobile landing page](docs/landing-mobile.png)
 
 [Desktop calculator](docs/calculator.png) · [Mobile layout](docs/mobile.png) · [Savings example](docs/savings.png)
 

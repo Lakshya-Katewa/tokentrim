@@ -1,16 +1,18 @@
 "use client";
 import {Share} from "./share";
-import {Intake} from "./intake";
+import {Intake,type EntryControls} from "./intake";
 import {assess} from "../engine/quality";
 import {recommend} from "../engine/recommend";
 import {Recommendations} from "./recommendations";
 import {usd} from "./money";
 import {savings, pricingRules} from "../engine/savings";
-import {useEffect, useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {estimate, selectModel, suggestedEasy, sample, tasks, qualities, limit, restoreDraft, summarize, models, sources, providers, checked, type Draft} from "../engine/baseline";
 
 const key = "tokentrim-v1";
 export default function Home() {
+  const editor=useRef<HTMLSelectElement>(null);
+  const controls=useRef<EntryControls>(null);
   const [reviewing,review]=useState(false);
   const [showAll,toggleAll] = useState(false);
   const [lines,set] = useState<Draft[]>([sample]);
@@ -51,32 +53,58 @@ export default function Home() {
   const plan = result ? savings(lines) : null;
   const alternatives = result ? recommend(lines) : null;
   const previous = saved && summarize(saved).total;
+  const isExample=lines.length===1 && Object.entries(sample).every(([k,v])=>line[k as keyof Draft]===v) && (line.peak??"100")==="100" && !(Number(line.easy)||Number(line.hits)) && line.strategy!=="retain";
   return <main>
-    <header><strong><i aria-hidden="true"/> TokenTrim</strong>{!reviewing && <nav><a href="#recommendations">Plan</a><a href="#compare">Compare</a><a href="#rates">Pricing</a><a href="#faq">FAQ</a></nav>}</header>
-    {!reviewing && <div className="hero">
+    <header className="siteHeader">
+      <strong><i aria-hidden="true"/> TokenTrim</strong>
+      {!reviewing && <nav aria-label="Main">
+        <a href="#recommendations">Savings plan</a><a href="#compare">Compare</a>
+        <a href="#rates">Pricing</a><a href="#faq">FAQ</a>
+      </nav>}
+    </header>
+    {!reviewing && <section className="hero" aria-labelledby="headline">
       <div>
         <small>FREE LLM COST CALCULATOR</small>
-        <h1>See where your<br/><em>API budget goes.</em></h1>
-        <p>Compare monthly token costs across {providers.length} providers using your own traffic. No account required.</p>
-        <a className="cta" href="#calculator">Calculate my costs ↓</a>
+        <h1 id="headline">Find savings in<br/><em>your API bill.</em></h1>
+        <p>Compare {models.length} models across {providers.length} providers. See how switching models, caching prompts and batching requests could lower your monthly costs.</p>
+        <div className="heroActions">
+          <a className="cta" href="#calculator" onClick={event=>{
+            event.preventDefault();
+            controls.current?.manual();
+            requestAnimationFrame(()=>{
+              document.getElementById("calculator")?.scrollIntoView();
+              editor.current?.focus();
+            });
+          }}>
+            Calculate my costs <span aria-hidden="true">↓</span>
+          </a>
+          <button onClick={()=>controls.current?.english()}>Describe in English</button>
+        </div>
+        <span className="accessNote">No account required · See results before sharing</span>
       </div>
       <div className="receipt">
-        <small>LIVE · WORKLOAD {active+1}</small>
-        <h2>{line.model}</h2>
-        {selected ? <>
-          <div className="row">Input <strong>{usd(selected.inputCost)}</strong></div>
-          <div className="row">Output <strong>{usd(selected.outputCost)}</strong></div>
-          <div className="row subtotal">Monthly <strong>{usd(selected.monthly)}</strong></div>
-        </> : <p>Complete the fields below for a price.</p>}
+        <small>{isExample?"EXAMPLE":"YOUR ESTIMATE"} · USD / MONTH</small>
+        {result && alternatives ? <>
+          <h2>{lines.length===1 ? line.model : lines.length+" workloads"}</h2>
+          <div className="costPair">
+            <div>Current<strong>{usd(result.monthly)}</strong></div>
+            <div>Proposed<strong>{usd(alternatives.optimized)}</strong></div>
+          </div>
+          <div className="costTrack" aria-hidden="true">
+            <span style={{width:(result.monthly?100*alternatives.optimized/result.monthly:0)+"%"}}/>
+          </div>
+          <div className="savingLine">Potential savings <strong>{usd(alternatives.saved)}</strong></div>
+          <a href="#recommendations">See the assumptions <span aria-hidden="true">↘</span></a>
+        </> : <h2>Complete your workloads to compare costs.</h2>}
       </div>
-    </div>}
+    </section>}
     <div id="calculator" className="row">
       <h2>Your workloads</h2><small>{models.length} MODELS · {providers.length} PROVIDERS</small>
     </div>
-    <Intake count={lines.length} onReview={review} apply={(drafts,append)=>
+    <Intake controls={controls} count={lines.length} onReview={review} apply={(drafts,append)=>
       change(append?[...lines,...drafts]:drafts,append?lines.length:0)}/>
     {!reviewing && <>
-    <p>{lines.length===1 && Object.entries(sample).every(([k,v])=>line[k as keyof Draft]===v) && (line.peak??"100")==="100" && !(Number(line.easy)||Number(line.hits)) && line.strategy!=="retain"
+    <p>{isExample
       ? "Example data. Replace the numbers with your own monthly usage."
       : "Select a workload to edit. The estimate combines all workloads."}</p>
     <div className="workloads" role="group" aria-label="Select a workload">
@@ -90,7 +118,7 @@ export default function Home() {
       <article>
         <div className="row"><h2>Workload {active+1}</h2>
           <button className="link" onClick={()=>{if(confirm("Replace this workload with the example?")) update(sample);}}>Load example</button></div>
-        <label>Provider and model<select value={line.model} onChange={e=>update(selectModel(line,e.target.value))}>
+        <label>Provider and model<select ref={editor} value={line.model} onChange={e=>update(selectModel(line,e.target.value))}>
           {providers.map(provider=><optgroup key={provider} label={provider}>
             {models.filter(m=>m.provider===provider).map(m=><option key={m.name} value={m.name}>{provider} · {m.name}</option>)}
           </optgroup>)}</select></label>
@@ -269,7 +297,7 @@ export default function Home() {
     </details>
     <section id="faq">
       <h2>Frequently asked questions</h2>
-      <details><summary>Is my data stored?</summary>Manual drafts and local snapshots stay in browser storage. Creating a public report saves structured usage and estimates online for anyone with the link. Submitting a description sends text to our server and, when enabled, Google Gemini. We keep request IDs and hashed network identifiers for usage limits. The offline example runs locally. Use Clear local data to remove both on this device.</details>
+      <details><summary>Is my data stored?</summary>Manual drafts and local snapshots stay in browser storage. Creating a public report saves structured usage and estimates online for anyone with the link. Submitting a description sends text to our server and, when enabled, Google Gemini. We keep request IDs and hashed network identifiers for usage limits. The offline example runs locally. Use Clear local data to remove drafts and local snapshots on this device.</details>
       <details><summary>How accurate is this?</summary>We multiply average token counts by published text rates. Actual bills can vary with tokenization, context length, discounts, tools and taxes.</details>
       <details><summary>What counts as one call?</summary>Count each billable model request. One chat or agent run can make several calls.</details>
       <details><summary>Where can I find token counts?</summary>Divide your monthly input and output token totals by the number of requests for that model. Use billed output including reasoning tokens when applicable.</details>

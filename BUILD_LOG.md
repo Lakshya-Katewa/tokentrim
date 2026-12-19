@@ -56,3 +56,5 @@ Verified the hosted lead RPC and anonymous denial. Added optional Brevo delivery
 **Learned:** A number can match the wrong field or workload. Numeric evidence needs a unit and a clear connection to the job.
 **Stuck on:** Provider restrictions and uncertain numeric provenance require explicit fallback and review. Verified sender access remains pending.
 **Tomorrow:** Complete remaining implementation, evidence and submission checks before the December 21 review.
+
+**December 19 landing page** — Added an all-workload comparison with an explicit example label on desktop and mobile. Verified keyboard focus on both entry paths and in-memory description preservation at 320, 390, 768 and 1440 pixels. Updated landing copy, screenshots and the HTML smoke check. The local production build and all 102 tests passed.

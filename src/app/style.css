@@ -6,7 +6,6 @@ header{padding:24px 0;border-bottom:1px solid #d7ded6}
 header strong{font-size:22px;letter-spacing:-1px}
 i{font-style:normal;color:#007b68}
 a,.link{color:#006859;font:bold 14px Arial}
-.hero{margin:48px 0 32px}
 small{font:bold 12px monospace;letter-spacing:1.4px;color:#006859}
 h1{font-size:clamp(38px,6vw,68px);line-height:1.02;letter-spacing:-.055em;margin:14px 0}
 p{color:#4c615c}
@@ -36,7 +35,7 @@ details,.snapshot{padding:24px 0;border-top:1px solid #d7ded6;font-size:14px}
 summary{font-weight:bold;margin-bottom:14px}
 details .row{padding:6px 0}
 [role=alert]{color:#a22}
-@media(max-width:740px){.calculator{display:block}.hero{margin:30px 0}.row{flex-wrap:wrap}.inputs{display:block}}
+@media(max-width:740px){.calculator{display:block}.row{flex-wrap:wrap}.inputs{display:block}}
 nav{display:flex;gap:20px}
 nav a{text-decoration:none}
 nav a:hover{text-decoration:underline}
@@ -70,13 +69,30 @@ aside .row{flex-wrap:wrap}
 .inputs label{min-width:0}
 header strong{display:flex;gap:9px;align-items:center}
 header i{display:inline-block;width:34px;height:34px;background:url(/icon.svg) center/contain no-repeat}
-.hero{display:grid;grid-template-columns:1.6fr 1fr;align-items:center;gap:6%;margin:54px 0}
-.hero p{max-width:430px;font-size:17px}
-.cta{display:inline-block;background:#103b37;color:white;text-decoration:none;padding:15px 21px;border-radius:10px;margin-top:6px}
+.siteHeader nav a{display:inline-flex;align-items:center;min-height:44px}
+.siteHeader{padding:17px 0}
+.hero{display:grid;grid-template-columns:1.22fr 1fr;align-items:center;gap:6%;margin:48px 0}
+.hero h1{font-size:clamp(44px,5.8vw,74px);margin:16px 0}
+.hero p{max-width:440px;font-size:17px;margin:0 0 22px}
+.heroActions{display:flex;gap:10px;flex-wrap:wrap}
+.heroActions>*{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:0 17px;min-height:48px;border-radius:10px;font:bold 15px Arial}
+.cta{background:#103b37;color:white;text-decoration:none}
 .cta:hover{background:#006859}
-.receipt{position:relative;background:white;border:1px solid #bfcfc3;padding:30px;border-radius:18px;box-shadow:8px 8px #cdeec4,16px 16px #dce6db;transform:rotate(2deg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.receipt h2{margin:8px 0 20px}
-.receipt .row{margin:10px 0;flex-wrap:wrap}
+.cta span,.receipt a span{font-size:19px}
+.heroActions button{width:auto;background:transparent;border:1px solid #94aba2}
+.heroActions button:hover{background:#e3efe6}
+.accessNote{display:block;margin-top:13px;color:#49635d;font-size:13px}
+.receipt{background:radial-gradient(ellipse at 100% 0%,#186153,transparent 65%),#103b37;color:white;border-radius:24px;padding:clamp(22px,3vw,34px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;box-shadow:0 12px 26px #103b3714}
+.receipt small,.receipt a,.costPair div:last-child strong{color:#baf795}
+.receipt h2{font-size:22px;margin:6px 0 24px}
+.costPair,.savingLine{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#d9ede7;font-size:14px}
+.costPair div:last-child{text-align:right}
+.costPair strong{display:block;color:white;font-size:clamp(21px,2.3vw,30px);letter-spacing:-.035em}
+.costTrack{display:flex;border-radius:6px;height:12px;margin:12px 0 20px;overflow:hidden;background:repeating-linear-gradient(120deg,#39776b 0 3px,#245b51 3px 7px)}
+.costTrack span{background:#baf795}
+.savingLine{align-items:center;padding:16px 0 10px;border-top:1px solid #49706b}
+.savingLine strong{font-size:19px;color:white}
+.receipt a{display:inline-flex;align-items:center;gap:8px;min-height:36px;text-underline-offset:4px}
 .subtotal{border-top:2px dashed #d7ded6;padding-top:16px}
 .subtotal strong{color:#006859;font-size:22px}
 #calculator,#faq,#rates{scroll-margin:20px}
@@ -87,9 +103,18 @@ header i{display:inline-block;width:34px;height:34px;background:url(/icon.svg) c
 #faq details[open] summary{margin-bottom:14px}
 footer{padding-top:32px;border-top:1px solid #d7ded6}
 @media(max-width:740px){
-  .hero{display:block;margin:32px 0}
-  .receipt{display:none}
-  .hero h1{font-size:clamp(36px,10vw,52px)}
+  .hero{display:block;margin:26px 0}
+  .hero h1{font-size:clamp(40px,11.5vw,58px);margin:10px 0 14px}
+  .hero p{font-size:16px;margin-bottom:18px}
+  .heroActions>*{font-size:14px;padding:0 10px;flex:1;gap:6px}
+  .heroActions{gap:8px}
+  .accessNote{font-size:12px;margin-top:10px}
+  .receipt{margin-top:22px;padding:18px 20px;border-radius:16px}
+  .receipt h2{font-size:18px;margin:2px 0 10px}
+  .costTrack{margin:6px 0 10px;height:8px}
+  .savingLine{padding:8px 0 0}
+  .receipt a{font-size:13px}
+  .siteHeader{padding:8px 0}
   header i{width:26px;height:26px}
   header strong{gap:5px}
   nav a{font-size:13px}
@@ -160,3 +185,6 @@ table.breakdown{width:100%;text-align:left;border-spacing:0 9px}
 .lead fieldset{border:none;margin:0;padding:0;min-width:0}
 .lead input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
 .lead fieldset>button{margin-top:16px}
+
+@media(max-width:460px){.siteHeader nav a:first-child{display:none}.siteHeader nav{gap:12px}}
+@media(max-width:370px){.heroActions>*{flex-basis:100%}}

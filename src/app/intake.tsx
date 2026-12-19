@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef,useState,useImperativeHandle,type Ref} from "react";
 import {limit,models,providers,qualities,tasks,type Draft} from "../engine/baseline";
 import {cardsFrom,editCard,validateCard,type Card} from "../contracts/review";
 import {toDrafts} from "../contracts/workload";
@@ -12,10 +12,19 @@ const sample={provider:"Anthropic",model:"Claude Sonnet 4.6",monthlyRequests:400
 const labels={provider:"Billing provider",model:"Model",monthlyRequests:"Monthly API calls",
   inputTokens:"Input tokens / call",outputTokens:"Output tokens / call",task:"Task type",
   quality:"Quality requirement",repeatedPrefix:"Repeated prefix (%)",batchEligible:"Batch eligible (%)"};
-type Props={count:number; onReview:(active:boolean)=>void; apply:(drafts:Draft[],append:boolean)=>void};
+export type EntryControls={english:()=>void;manual:()=>void};
+type Props={controls:Ref<EntryControls>;count:number; onReview:(active:boolean)=>void; apply:(drafts:Draft[],append:boolean)=>void};
 
-export function Intake({count,onReview,apply}:Props) {
+export function Intake({controls,count,onReview,apply}:Props) {
   const [open,show]=useState(false);
+  const description=useRef<HTMLTextAreaElement>(null);
+  function openDescription() {
+    show(true);
+    requestAnimationFrame(()=>{
+      description.current?.focus({preventScroll:true});
+      document.getElementById("calculator")?.scrollIntoView();
+    });
+  }
   const [text,write]=useState("");
   const [cards,setCards]=useState<Card[]>([]);
   const [choice,choose]=useState("");
@@ -32,6 +41,11 @@ export function Intake({count,onReview,apply}:Props) {
     wait(false);
     warn("");
   }
+  function openManual() {
+    cancel();
+    show(false);
+  }
+  useImperativeHandle(controls,()=>({english:openDescription,manual:openManual}));
   function close() {
     cancel();
     setCards([]);
@@ -82,15 +96,15 @@ export function Intake({count,onReview,apply}:Props) {
   return <div className="intake">
     {!cards.length ? <>
       <div className="workloads" role="group" aria-label="Entry method">
-        <button ref={manual} aria-pressed={!open} onClick={close}>Manual entry</button>
-        <button aria-pressed={open} onClick={()=>show(true)}>Describe workload</button>
+        <button ref={manual} aria-pressed={!open} onClick={openManual}>Manual entry</button>
+        <button aria-pressed={open} onClick={openDescription}>Describe workload</button>
       </div>
       {open && <div className="draftPanel">
         <div className="row"><h2>Describe your traffic</h2>
           <button className="link" disabled={busy} onClick={()=>{write(example);warn("");}}>Load sample</button></div>
         <p>Include the model, monthly API calls and average tokens per call. AI extraction is for professional use by adults (18+) in supported regions.</p>
         <p>Submitting sends your description to TokenTrim and Google Gemini. Google may use free-tier inputs and outputs for product improvement, including human review. Omit personal, confidential and sensitive data. <a href="https://ai.google.dev/gemini-api/terms">Google’s data terms ↗</a></p>
-        <textarea aria-label="Workload description" maxLength={2000} rows={5} value={text} disabled={busy}
+        <textarea ref={description} aria-label="Workload description" maxLength={2000} rows={5} value={text} disabled={busy}
           placeholder="We use Claude Sonnet 4.6 for 40k chat requests a month…"
           onChange={e=>{write(e.target.value);warn("");}}/>
         <div className="row"><span role="status">{busy?"Extracting workloads…":error}</span><span>{text.length}/2000</span></div>
