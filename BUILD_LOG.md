@@ -49,3 +49,10 @@ Added separate consent and savings rules for callback requests and price-drop in
 **Sender options**
 
 Verified the hosted lead RPC and anonymous denial. Added optional Brevo delivery for a domain-free demo while retaining the assignment-listed Resend default. The 100 automated tests use simulated email responses. No real inbox delivery has been verified.
+
+## Day 4 — 2026-12-19
+**Hours worked:** Pending final time records.
+**Shipped today:** Prepared production Gemini intake with free-tier regional checks and a data-use notice. Added numeric evidence checks and two regression tests. Confirmed the hosted usage gate, model metadata and 102 passing local tests.
+**Learned:** A number can match the wrong field or workload. Numeric evidence needs a unit and a clear connection to the job.
+**Stuck on:** Provider restrictions and uncertain numeric provenance require explicit fallback and review. Verified sender access remains pending.
+**Tomorrow:** Complete remaining implementation, evidence and submission checks before the December 21 review.

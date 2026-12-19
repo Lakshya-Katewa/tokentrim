@@ -178,3 +178,6 @@ The PostgreSQL CI fixture races twelve requests for one delivery, checks restric
 
 99. Check the optional Brevo request, UUID, recipient, private field exclusion and message ID.
 100. Suppress alternate delivery on configuration errors and ambiguous Brevo responses.
+
+101. tests/limits.test.mjs blocks free-tier extraction in paid-only, unsupported and unknown regions before quota use.
+102. tests/gemini.test.mjs marks numeric values from another workload or unit as inferred. Run both with npm test.

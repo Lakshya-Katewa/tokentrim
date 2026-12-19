@@ -120,12 +120,26 @@ export async function guardWrite(request:Request,action:Action,id:string,env:Env
   },env,send);
 }
 
+// Google Gemini available regions, checked 2026-12-19. Omit paid-only regions
+// (EEA, CH, GB) and their EEA territories. Missing location fails closed.
+const freeRegions = new Set((
+  "AL DZ AS AD AO AI AQ AG AR AM AW AU AZ BS BH BD BB BZ BJ BM BT BO BA BW BR IO VG BN BF BI "+
+  "CV KH CM CA BQ KY CF TD CL CX CC CO KM CK CR CI CW CD DJ DM DO EC EG SV GQ ER SZ ET FK FO "+
+  "FJ GA GM GE GH GI GL GD GU GT GG GN GW GY HT HM HN IN ID IQ IM IL JM JP JE JO KZ KE KI XK "+
+  "KW KG LA LB LS LR LY MG MW MY MV ML MH MR MU MX FM MD MC MN ME MS MA MZ NA NR NP NC NZ NI "+
+  "NE NG NU NF MK MP OM PK PW PS PA PG PY PE PH PN PR QA CG RW BL SH KN LC PM VC WS SM ST SA "+
+  "SN RS SC SL SG SB SO ZA GS KR SS LK SD SR SY TW TJ TZ TH TL TG TK TO TT TN TM TC TV TR UG "+
+  "UA AE US UM UY VI UZ VU VA VE VN WF EH YE ZM ZW"
+).split(" "));
+
 // The provider adapter must issue one text-only request with no retries or paid tools.
 export async function withIntakeBudget<T>(request:Request,
   generate:(description:string,model:string,signal:AbortSignal)=>Promise<T>,
   env:Env=process.env,send:typeof fetch=fetch):Promise<T> {
   if(env.AI_ENABLED!=="true" || !env.LLM_API_KEY?.trim() || env.LLM_MODEL!==model ||
     (env.VERCEL==="1" && env.VERCEL_ENV!=="production")) return unavailable();
+  if(env.VERCEL==="1" && !freeRegions.has(request.headers.get("x-vercel-ip-country")??""))
+    throw new GateError(403,"region_unavailable");
   const input=await validatePost(request,"intake",intakeRequest,env);
   if(request.signal.aborted) return unavailable();
   await guardWrite(request,"intake",input.requestId,env,send);

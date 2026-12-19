@@ -36,13 +36,32 @@ const schema = {
 
 function stage(text: string, description: string) {
   const lines = stageExtraction(JSON.parse(text));
-  const numbers = new Set(Array.from(description.matchAll(/\b(\d+(?:,\d{3})*(?:\.\d+)?)\s*([km])?\b/gi),
-    ([,value,suffix]) => Number(value.replaceAll(",","")) *
-      (suffix?.toLowerCase()==="m" ? 1e6 : suffix ? 1e3 : 1)));
+  const clauses=description.toLowerCase().split(/(?:[.!?;]\s+|\n+|\balso\b|\bwhile\b)/);
   for (const line of lines) {
+    // For several jobs, only assign evidence from a uniquely identifiable model clause.
+    const model=line.model?.toLowerCase();
+    const unique=model && lines.filter(other=>other.model===line.model).length===1;
+    const evidence=lines.length===1 ? description.toLowerCase() : !unique ? "" :
+      clauses.filter(part=>part.includes(model) && !/\band\b/.test(part) &&
+        !lines.some(other=>other!==line && other.model && part.includes(other.model.toLowerCase()))).join(" ");
+    const facts=new Map<string,Set<number>>();
+    for(const match of evidence.matchAll(/\b(\d+(?:,\d{3})*(?:\.\d+)?)([km])?\b/g)) {
+      const value=Number(match[1].replaceAll(",",""))*(match[2]==="m"?1e6:match[2]?1e3:1);
+      const after=evidence.slice(match.index+match[0].length).trimStart();
+      const before=evidence.slice(0,match.index).trimEnd();
+      const field=/^(?:monthly\s+)?(?:api\s+)?(?:calls|requests)\b/.test(after) &&
+        (/^monthly\b/.test(after) || /^(?:api\s+)?(?:calls|requests)\s*(?:a |per |each |\/)?month/.test(after))
+        ? "monthlyRequests" :
+        /^input\b/.test(after) || /\binput(?: tokens)?(?: averages)?[:=]?$/.test(before) ? "inputTokens" :
+        /^output\b/.test(after) || /\boutput(?: tokens)?(?: averages)?[:=]?$/.test(before) ? "outputTokens" :
+        /^%\s*(?:repeated|shared) prefix/.test(after) ? "repeatedPrefix" :
+        /^%\s*batch/.test(after) ? "batchEligible" : "";
+      if(!facts.has(field)) facts.set(field,new Set());
+      facts.get(field)!.add(value);
+    }
     for (const field of ["monthlyRequests","inputTokens","outputTokens","repeatedPrefix","batchEligible"] as const) {
       const value = line[field];
-      if (value !== null && !numbers.has(value) && !line.inferredFields.includes(field))
+      if (value !== null && !facts.get(field)?.has(value) && !line.inferredFields.includes(field))
         line.inferredFields.push(field);
     }
   }

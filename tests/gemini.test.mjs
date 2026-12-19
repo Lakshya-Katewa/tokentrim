@@ -90,3 +90,8 @@ test("constrain inferred fields after Gemini included volumeUnit in the syntheti
   assert.equal(corrected.body.workloads[1].monthlyRequests,null);
   assert.ok(corrected.body.workloads[1].needsCallCount);
 });
+test("do not attribute another job's volume or the input count to output tokens",async()=>{
+  const {body}=await run(result([{...job,outputTokens:2000},{...job,model:null,provider:"Google"}]));
+  assert.deepEqual(body.workloads[0].inferredFields,["outputTokens"]);
+  assert.deepEqual(body.workloads[1].inferredFields,["monthlyRequests","inputTokens","outputTokens"]);
+});

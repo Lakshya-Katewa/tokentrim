@@ -11,7 +11,7 @@ const env = {
 const input = {requestId:crypto.randomUUID(),description:"private workload"};
 const request = (body=JSON.stringify(input),headers={}) =>
   new Request(env.APP_URL+"/api/intake", {method:"POST",body,headers:{
-    origin:env.APP_URL,"content-type":"application/json","x-vercel-forwarded-for":"203.0.113.7",...headers
+    origin:env.APP_URL,"content-type":"application/json","x-vercel-forwarded-for":"203.0.113.7","x-vercel-ip-country":"IN",...headers
   }});
 async function blocked(req,status,config=env,send) {
   let calls=0;
@@ -35,7 +35,7 @@ test("group IPv6 networks and normalize mapped IPv4",()=>{
 });
 test("enforce origin, POST, JSON and encoding",async()=>{
   await blocked(request(undefined,{origin:"https://other.test"}),403);
-  await blocked(new Request(env.APP_URL,{headers:{origin:env.APP_URL}}),405);
+  await blocked(new Request(env.APP_URL,{headers:{origin:env.APP_URL,"x-vercel-ip-country":"IN"}}),405);
   await blocked(request(undefined,{"content-type":"text/plain"}),415);
   await blocked(request(undefined,{"content-encoding":"gzip"}),415);
 });
@@ -88,4 +88,8 @@ test("do not retry provider failures",async()=>{
   await assert.rejects(withIntakeBudget(request(),async()=>{attempts++;throw Error("timeout")},
     env,async()=>Response.json("allowed")),/timeout/);
   assert.equal(attempts,1);
+});
+test("block paid-only, unsupported and unknown countries before reserving free-tier Gemini",async()=>{
+  for(const country of ["GB","FR","CH","NO","DE","XX","","US, GB"])
+    await blocked(request(undefined,{"x-vercel-ip-country":country}),403);
 });

@@ -28,7 +28,7 @@ Do not infer a quality preference or a percentage from silence.
 {"description":"<JSON-escaped user description>"}
 ~~~
 
-The adapter serializes the description with JSON.stringify. It marks numeric values absent from the text as inferred. Matching a number anywhere in the description cannot establish which workload or field it belongs to. Review every field before calculation.
+The adapter serializes the description with JSON.stringify. It checks numeric units and, for multi-job descriptions, looks for a clause naming a unique model. Ambiguous evidence may conservatively mark a stated value as estimated. Provider inference flags are preserved. Review every field before calculation.
 
 ## Synthetic live test, December 18
 

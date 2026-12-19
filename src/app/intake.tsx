@@ -62,6 +62,7 @@ export function Intake({count,onReview,apply}:Props) {
       if(pending.current!==controller) return;
       if(!response.ok) {
         warn(response.status===429 ? "Usage limit reached. Try again later or use manual entry." :
+          response.status===403 ? "AI is unavailable for this location or site. Use manual entry or the offline example." :
           response.status===503 ? "AI extraction is unavailable. Use manual entry or try the offline example." :
           "We couldn’t parse this description. Try editing it or use manual entry.");
         return;
@@ -87,7 +88,8 @@ export function Intake({count,onReview,apply}:Props) {
       {open && <div className="draftPanel">
         <div className="row"><h2>Describe your traffic</h2>
           <button className="link" disabled={busy} onClick={()=>{write(example);warn("");}}>Load sample</button></div>
-        <p>Include the model, monthly API calls and average tokens per call. Submitting sends your text to TokenTrim and, when enabled, Google Gemini. Leave out secrets and personal data.</p>
+        <p>Include the model, monthly API calls and average tokens per call. AI extraction is for professional use by adults (18+) in supported regions.</p>
+        <p>Submitting sends your description to TokenTrim and Google Gemini. Google may use free-tier inputs and outputs for product improvement, including human review. Omit personal, confidential and sensitive data. <a href="https://ai.google.dev/gemini-api/terms">Google’s data terms ↗</a></p>
         <textarea aria-label="Workload description" maxLength={2000} rows={5} value={text} disabled={busy}
           placeholder="We use Claude Sonnet 4.6 for 40k chat requests a month…"
           onChange={e=>{write(e.target.value);warn("");}}/>
