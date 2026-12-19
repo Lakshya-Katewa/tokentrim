@@ -1,3 +1,4 @@
+import {ZodError} from "zod";
 import {fieldNames, stageExtraction} from "../contracts/intake.ts";
 import {models, qualities, tasks} from "../engine/baseline.ts";
 import {GateError, withIntakeBudget} from "./limits.ts";
@@ -9,7 +10,9 @@ Use the billing provider. Give average input and output tokens per API call.
 monthlyRequests is explicit monthly API calls only. Leave daily and weekly counts unresolved.
 Distinguish sessions and items such as tickets from API calls. Expand k and M suffixes.
 repeatedPrefix and batchEligible are integer percentages. Nightly alone does not establish a percentage.
-List only inferred non-null editable fields in inferredFields. Never include volumeUnit.
+List inferred non-null editable fields once each in inferredFields. Use [] if none. Never include volumeUnit.
+Copy task, provider, model and quality labels exactly from the lists below or use null.
+For an unspecified Gemini model, use provider "Google" and model null. For tickets, use volumeUnit "items".
 For sessions or items, set monthlyRequests to null. Preserve explicit zeros.
 Return an empty workloads array if no LLM workload is described or more than ten are given.
 Use exact catalog names. A provider family alone leaves model null.
@@ -68,7 +71,10 @@ function stage(text: string, description: string) {
   return {workloads:lines};
 }
 
-async function generate(description:string, model:string, signal:AbortSignal, key:string, send:typeof fetch) {
+async function generate(description:string, model:string, signal:AbortSignal, key:string, send:typeof fetch, diagnostics:boolean) {
+  const start=performance.now();
+  let phase="network";
+  let status=0;
   try {
     const response = await send("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent", {
       method:"POST", redirect:"error", cache:"no-store", signal,
@@ -80,16 +86,30 @@ async function generate(description:string, model:string, signal:AbortSignal, ke
           responseMimeType:"application/json",responseJsonSchema:schema}
       })
     });
+    status=response.status;
+    phase="provider";
     if (!response.ok) throw Error();
+    phase="envelope";
     const data = await response.json();
     const candidates = data.candidates;
     const parts = candidates?.[0]?.content?.parts;
     if (data.promptFeedback?.blockReason || !Array.isArray(candidates) || candidates.length!==1 ||
         candidates[0].finishReason!=="STOP" || !Array.isArray(parts) || parts.length!==1 ||
         parts[0].thought || typeof parts[0].text!=="string" || signal.aborted) throw Error();
+    phase="output";
     return stage(parts[0].text,description);
-  } catch {
+  } catch (error) {
+    if (diagnostics) {
+      // Never log provider bodies, input text, exception messages or arbitrary keys.
+      const invalid=error instanceof ZodError ? fieldNames.filter(field=>
+        error.issues.some(issue=>issue.path.includes(field))) : [];
+      console.warn("intake_failure",JSON.stringify({
+        phase:signal.aborted?"timeout":error instanceof ZodError?"validation":phase,
+        status,elapsedMs:Math.round(performance.now()-start),invalid
+      }));
+    }
     if (signal.aborted) throw new GateError(504,"intake_timeout");
+    if (phase==="provider" || phase==="network") throw new GateError(503,"service_unavailable");
     throw new GateError(502,"extraction_failed");
   }
 }
@@ -99,7 +119,7 @@ export async function handleIntake(request:Request, env:Readonly<Record<string,s
   const reply = (data:unknown,status:number) => Response.json(data,{status,headers:{"Cache-Control":"no-store"}});
   try {
     const draft = await withIntakeBudget(request,
-      (description,model,signal)=>generate(description,model,signal,env.LLM_API_KEY!,send),env,send);
+      (description,model,signal)=>generate(description,model,signal,env.LLM_API_KEY!,send,env.NODE_ENV==="production"),env,send);
     return reply(draft,200);
   } catch (error) {
     if (error instanceof GateError) return reply({error:error.message,manualEntry:true},error.status);

@@ -16,7 +16,8 @@ async function run(data,decision="allowed",config=env) {
   const calls=[];
   const controller=new AbortController();
   const request=new Request(env.APP_URL+"/api/intake",{method:"POST",signal:controller.signal,
-    headers:{origin:env.APP_URL,"content-type":"application/json"},
+    headers:{origin:env.APP_URL,"content-type":"application/json",
+      "x-vercel-forwarded-for":"203.0.113.7","x-vercel-ip-country":"IN"},
     body:JSON.stringify({requestId:crypto.randomUUID(),description})});
   const response=await handleIntake(request,config,async(url,options)=>{
     calls.push({url:String(url),...options});
@@ -57,10 +58,10 @@ test("disabled and exhausted gates never contact Gemini",async()=>{
   assert.equal(full.status,429);
   assert.equal(full.calls.length,1);
 });
-test("reject refusals, truncation, extra prices, invalid JSON and HTTP failures without leaking data",async()=>{
+test("reject refusals, truncation, extra prices, invalid JSON without leaking data",async()=>{
   for(const data of [result([]),result([{...job,model:"unknown"}]),result([{...job,batchEligible:101}]),candidate("secret"),candidate("secret","MAX_TOKENS"),
     {...result([job]),promptFeedback:{blockReason:"SAFETY"}},result([job,{...job,price:1}]),
-    new Response("secret",{status:429}),{candidates:[]}]){
+    {candidates:[]}]){
     const {calls,status,body}=await run(data);
     assert.equal(status,502);
     assert.equal(calls.length,2);
@@ -94,4 +95,25 @@ test("do not attribute another job's volume or the input count to output tokens"
   const {body}=await run(result([{...job,outputTokens:2000},{...job,model:null,provider:"Google"}]));
   assert.deepEqual(body.workloads[0].inferredFields,["outputTokens"]);
   assert.deepEqual(body.workloads[1].inferredFields,["monthlyRequests","inputTokens","outputTokens"]);
+});
+
+test("upstream errors preserve manual entry without blaming the description or retrying",async()=>{
+  for(const status of [400,403,429,500,503]){
+    const outcome=await run(new Response("private provider message",{status}));
+    assert.equal(outcome.status,503);
+    assert.equal(outcome.calls.length,2);
+    assert.deepEqual(outcome.body,{error:"service_unavailable",manualEntry:true});
+  }
+});
+
+test("production diagnostics identify invalid fields without logging submitted values",async t=>{
+  const log=t.mock.method(console,"warn",()=>{});
+  const outcome=await run(result([{...job,model:"private output"}]),"allowed",
+    {...env,NODE_ENV:"production",VERCEL:"1",VERCEL_ENV:"production"});
+  assert.equal(outcome.status,502);
+  const [event,details]=log.mock.calls[0].arguments;
+  assert.equal(event,"intake_failure");
+  const data=JSON.parse(details);
+  assert.deepEqual(data,{phase:"validation",status:200,elapsedMs:data.elapsedMs,invalid:["model"]});
+  assert.ok(Number.isInteger(data.elapsedMs));
 });

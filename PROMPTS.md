@@ -1,4 +1,4 @@
-# Workload extraction v3
+# Workload extraction v4
 
 The server sends one text request to gemini-3.1-flash-lite. See [the adapter](src/server/gemini.ts) for the generation settings and [the intake contract](src/contracts/intake.ts) for the strict local schema. The wire schema allows an empty array so the model can decline unrelated input. Local validation rejects empty drafts.
 
@@ -12,7 +12,9 @@ Use the billing provider. Give average input and output tokens per API call.
 monthlyRequests is explicit monthly API calls only. Leave daily and weekly counts unresolved.
 Distinguish sessions and items such as tickets from API calls. Expand k and M suffixes.
 repeatedPrefix and batchEligible are integer percentages. Nightly alone does not establish a percentage.
-List only inferred non-null editable fields in inferredFields. Never include volumeUnit.
+List inferred non-null editable fields once each in inferredFields. Use [] if none. Never include volumeUnit.
+Copy task, provider, model and quality labels exactly from the lists below or use null.
+For an unspecified Gemini model, use provider "Google" and model null. For tickets, use volumeUnit "items".
 For sessions or items, set monthlyRequests to null. Preserve explicit zeros.
 Return an empty workloads array if no LLM workload is described or more than ten are given.
 Use exact catalog names. A provider family alone leaves model null.
