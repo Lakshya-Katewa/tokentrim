@@ -55,6 +55,7 @@ export default async function Report({params}:Props) {
         <a href="#costs">Costs</a><a href="#decisions">Recommendations</a><a href="#assumptions">Inputs</a>
       </nav>
       <div id="costs">
+        <h2>Cost comparison</h2>
         <Results plan={plan} baseline={snapshot.baseline} pricing={snapshot.pricing} published/>
       </div>
       <p className="otherScenario">Keeping the current models and applying only cache and batch discounts would cost <strong>{usd(snapshot.sameModel)}/month</strong>. This is a separate scenario.</p>

@@ -44,7 +44,7 @@ function OptionCards({row}:{row:Row}) {
           </div>
           <p>{profile?.rationale??"Verify performance on a representative sample before switching."}</p>
           {profile && <a href={profile.source} target="_blank" rel="noopener noreferrer"
-            aria-label={"Evidence for "+option.name+" (opens in a new tab)"}>View evidence ↗</a>}
+            aria-label={"View evidence ↗ for "+option.name+" (opens in a new tab)"}>View evidence ↗</a>}
           <details className="priceDetail">
             <summary>Price breakdown</summary>
             <dl>

@@ -215,3 +215,16 @@ Check the example at 320, 390, 768 and 1440 pixels. Expand the price details by 
 Run `node scripts/check-report.mjs 19a69d1f-b7ee-4356-a9f0-4c037df7282e` against the deployed example. This read-only smoke check verifies public HTML, selected private-field markers, canonical and robots tags, preview URLs, X card type, PNG signature and dimensions.
 
 In Chrome, test clipboard success and denial, simulate the native share API without sending, and cancel draft reuse before accepting. Collapse the shortlist, print to A4, and verify the original collapsed state returns afterward. Check the PDF contains all three model names, the estimate and inputs, without contact forms.
+
+### Accessibility regression
+
+With Chrome installed, run from the repository root in a clean temporary folder for the browser dependencies.
+
+```sh
+audit=$(mktemp -d)
+npm install --prefix "$audit" --ignore-scripts playwright-core@1.66.0 axe-core@4.14.1 lighthouse@12.8.2
+cp scripts/check-accessibility.mjs "$audit/"
+node "$audit/check-accessibility.mjs" https://tokentrim-indol.vercel.app
+```
+
+The test checks horizontal overflow at 320, 390, 768 and 1440 CSS pixels and runs axe at 390 and 1440. It exercises keyboard activation and focus during offline review and reads an existing synthetic public report. Non-GET browser requests are blocked. For local testing, pass the running server URL with access to the same report. Automated checks leave screen reader usability for manual review.

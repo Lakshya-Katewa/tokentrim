@@ -117,7 +117,7 @@ export default function Home() {
       </div>
     </section>}
     <div id="calculator" className="row">
-      <h2>Your workloads</h2><small>{models.length} MODELS · {providers.length} PROVIDERS</small>
+      {reviewing ? <h1 className="reviewTitle">Your workloads</h1> : <h2>Your workloads</h2>}<small>{models.length} MODELS · {providers.length} PROVIDERS</small>
     </div>
     <Intake controls={controls} count={lines.length} onReview={review} apply={(drafts,append)=>
       change(append?[...lines,...drafts]:drafts,append?lines.length:0)}/>
