@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {cardsFrom,editCard,validateCard} from "../src/contracts/review.ts";
+import {cardsFrom,editCard,validateCard,inspectCard} from "../src/contracts/review.ts";
 import {toDrafts} from "../src/contracts/workload.ts";
 import {summarize} from "../src/engine/baseline.ts";
 
@@ -32,4 +32,24 @@ test("reject invalid draft arrays and unexpected fields",()=>{
   assert.throws(()=>cardsFrom({workloads:[]}));
   assert.throws(()=>card({cost:10}));
   assert.throws(()=>cardsFrom({workloads:Array(11).fill(job)}));
+});
+
+test("count unresolved and estimated values once and update after corrections",()=>{
+  const initial=card({quality:null,inferredFields:["inputTokens"],volumeUnit:"sessions"});
+  assert.equal(inspectCard(initial).problems,2);
+  assert.equal(inspectCard(initial).estimates,1);
+  const edited=editCard(editCard(initial,"inputTokens","2,500"),"monthlyRequests","40,000");
+  const checked=inspectCard(edited);
+  assert.equal(checked.problems,1);
+  assert.equal(checked.estimates,0);
+  assert.equal(checked.fields.find(f=>f.key==="inputTokens").badge,"Edited");
+  const complete=inspectCard(editCard(edited,"quality",job.quality));
+  assert.equal(complete.result.data.inputTokens,2500);
+  assert.equal(complete.result.data.monthlyRequests,40000);
+});
+test("flag invalid edits and preserve explicit zero percentages",()=>{
+  const checked=inspectCard(editCard(card(),"batchEligible","101"));
+  assert.equal(checked.problems,1);
+  assert.equal(checked.fields.find(f=>f.key==="batchEligible").badge,"Invalid");
+  assert.equal(checked.fields.find(f=>f.key==="repeatedPrefix").badge,"Stated");
 });

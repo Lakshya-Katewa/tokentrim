@@ -165,12 +165,10 @@ footer{padding-top:32px;border-top:1px solid #d7ded6}
 .draftPanel .row{flex-wrap:wrap;margin-bottom:12px}
 .draftPanel .workloads{margin:0}
 .draftPanel [role=status]{color:#794115;font-size:14px;flex:1}
-.draftPanel .row>span:last-child{font:13px monospace;color:#4c615c}
 .draftFields{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
 .draftFields label{min-width:0;margin:0}
 .draftFields [data-state]{display:inline-block;font-size:12px;padding:2px 7px;border-radius:6px;color:#165748;background:#e3f4eb}
 .draftFields :is([data-state=Estimated],[data-state=Missing],[data-state=Invalid]){color:#744009;background:#fff0cd}
-.draftFields [role=alert]{display:block;color:#962f21}
 .intake button:disabled{cursor:not-allowed}
 .intake h2:focus{outline:2px solid #007b68;outline-offset:3px}
 .sharing,.sharing input,#recommendations h1{overflow-wrap:anywhere}.sharing .row{margin:0}
@@ -226,3 +224,38 @@ table.breakdown{width:100%;text-align:left;border-spacing:0 9px}
 @media(max-width:365px){.workloadEditor .inputs{display:block}}
 .calculator .fixJob{width:auto;padding:9px 12px;font-size:14px}
 .jobPicker [aria-pressed]:focus-visible{outline-offset:2px}
+
+.describePanel h2,.reviewIntro h2,.confirmDraft h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.035em}
+.describePanel .row{margin:4px 0 8px}
+.describePanel p,.confirmDraft p,.reviewIntro p{margin:8px 0 14px}
+.describePanel textarea{display:block;background:#fafcf9;line-height:1.6}
+.describePanel textarea:read-only{opacity:.75}
+.counter,.entryActions,.reviewSummary,.reviewTools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.counter,.reviewSummary{justify-content:space-between}
+.counter{color:#48635c;font-size:13px;margin:7px 0 16px;font-variant-numeric:tabular-nums}
+#data-terms,#data-terms a{font-size:13px}
+.entryActions button:first-child{width:auto;padding:14px 22px}
+.entryActions,.reviewTools{column-gap:20px}
+.describePanel progress{display:block;width:100%;height:8px;accent-color:#007b68;margin:18px 0 8px}
+.entryError,.volumeWarning{padding:12px 16px;background:#fff4d9;border-left:3px solid #a76718;margin:12px 0}
+.reviewIntro{border-radius:18px;background:#e3efe6;padding:clamp(16px,3vw,28px)}
+.reviewIntro .sourceText{white-space:pre-wrap;max-height:180px;overflow:auto;border-left:3px solid #589687;padding-left:13px;color:#243f36}
+.reviewSummary{font-size:15px;font-weight:bold}
+.reviewCard h3{font-size:20px;margin:4px 0;letter-spacing:-.03em;scroll-margin:24px}
+.reviewCard .row{border-bottom:1px solid #d7ded6;padding-bottom:16px;margin-bottom:20px}
+.reviewCard .reviewTools{gap:18px}
+.draftFields>div{min-width:0}
+.draftFields label{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.draftFields [data-state=Edited]{background:#e6effc;color:#204d87}
+.draftFields [data-state=Invalid]{background:#fde6df;color:#8f2d1d}
+.draftFields :is(input,select){scroll-margin:80px}
+.draftFields [aria-invalid=true]{border-color:#b17c2a;background:#fffaf1}
+.reviewHint{font-size:13px;line-height:1.45;margin:6px 0}
+.confirmDraft .link{margin-top:6px}
+.confirmDraft [role=status]{margin:12px 0}
+@media(max-width:540px){
+  .entryActions{gap:6px}
+  .entryActions button:first-child{width:100%;padding:14px 8px}
+  .reviewSummary{gap:2px}
+  .intake .link{min-height:44px}
+}

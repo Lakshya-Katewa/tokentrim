@@ -18,6 +18,8 @@ Add or duplicate up to ten workloads. Select a workload to edit it or compare pr
 
 ## Calculator previews
 
+[Plain-English input](docs/description.png) · [Draft review with synthetic data](docs/ai-review.png)
+
 ![Desktop landing page with current and proposed example costs](docs/landing-desktop.png)
 
 [Mobile landing page](docs/landing-mobile.png)

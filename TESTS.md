@@ -189,3 +189,8 @@ Run `npm test` for tests/editor.test.mjs.
 105. Preserve explicit zero routing and associate token validation with the affected fields.
 
 For browser regression, use a clean profile at 320, 390, 768 and 1440 pixels. Paste 40,000 calls into the sample and check $540. Enter an eleven-digit count and check the error. Reset to 100000, duplicate, halve the second volume and check $2,025. Save and restore a local snapshot. Check the tenth workload remains visible and both add and duplicate are disabled. Reset the example, enter 101% prefix, reload and check the error indicator. Open Advanced settings and use 100% prefix, 80% hits and 25% batch. Confirm $879.75 and switch to direct DeepSeek to check the hit reset and peak control.
+
+106. tests/review.test.mjs checks missing and estimated counts, corrected grouped numbers and explicit edits.
+107. tests/review.test.mjs distinguishes invalid edits from stated zero percentages. Run both with npm test.
+
+For the review UI, intercept intake requests with synthetic data. Check the progress indicator and cancel a delayed response. Return to the description from review and verify its contents. Reorder two workloads with a missing monthly call count and check keyboard focus after Go to first issue. Paste 40,000 and dismiss the discard prompt. Confirm the edit remains. Check existing storage before applying, then test both replacement and append.
