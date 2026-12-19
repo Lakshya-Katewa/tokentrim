@@ -181,3 +181,11 @@ The PostgreSQL CI fixture races twelve requests for one delivery, checks restric
 
 101. tests/limits.test.mjs blocks free-tier extraction in paid-only, unsupported and unknown regions before quota use.
 102. tests/gemini.test.mjs marks numeric values from another workload or unit as inferred. Run both with npm test.
+
+Run `npm test` for tests/editor.test.mjs.
+
+103. Accept pasted counts with thousands separators and keep ambiguous decimals invalid.
+104. Match the cost engine on calls, combined token limits, blanks and percentages.
+105. Preserve explicit zero routing and associate token validation with the affected fields.
+
+For browser regression, use a clean profile at 320, 390, 768 and 1440 pixels. Paste 40,000 calls into the sample and check $540. Enter an eleven-digit count and check the error. Reset to 100000, duplicate, halve the second volume and check $2,025. Save and restore a local snapshot. Check the tenth workload remains visible and both add and duplicate are disabled. Reset the example, enter 101% prefix, reload and check the error indicator. Open Advanced settings and use 100% prefix, 80% hits and 25% batch. Confirm $879.75 and switch to direct DeepSeek to check the hit reset and peak control.

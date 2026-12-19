@@ -1,4 +1,5 @@
 "use client";
+import {WorkloadEditor} from "./workload-editor";
 import {Share} from "./share";
 import {Intake,type EntryControls} from "./intake";
 import {assess} from "../engine/quality";
@@ -7,11 +8,12 @@ import {Recommendations} from "./recommendations";
 import {usd} from "./money";
 import {savings, pricingRules} from "../engine/savings";
 import {useEffect, useRef, useState} from "react";
-import {estimate, selectModel, suggestedEasy, sample, tasks, qualities, limit, restoreDraft, summarize, models, sources, providers, checked, type Draft} from "../engine/baseline";
+import {estimate, selectModel, sample, limit, restoreDraft, summarize, models, sources, providers, checked, type Draft} from "../engine/baseline";
 
 const key = "tokentrim-v1";
 export default function Home() {
   const editor=useRef<HTMLSelectElement>(null);
+  const activeJob=useRef<HTMLButtonElement>(null);
   const controls=useRef<EntryControls>(null);
   const [reviewing,review]=useState(false);
   const [showAll,toggleAll] = useState(false);
@@ -37,12 +39,27 @@ export default function Home() {
     try { localStorage.setItem(key,JSON.stringify(next)); }
     catch { message("Draft changes could not be saved on this device."); }
   }
+  function focusJob() {
+    requestAnimationFrame(()=>{
+      const button=activeJob.current;
+      const picker=button?.parentElement;
+      if(button && picker) {
+        const offset=button.getBoundingClientRect().left-picker.getBoundingClientRect().left;
+        picker.scrollLeft+=offset-(picker.clientWidth-button.offsetWidth)/2;
+      }
+      editor.current?.focus();
+    });
+  }
+  function openJob(next:Draft[],index:number) {
+    change(next,index);
+    focusJob();
+  }
   function update(next:Draft) {
     change(lines.map((item,i)=>i===active ? next : item),active);
   }
   const line=lines[active];
   const {rows,total:result}=summarize(lines);
-  const {error,cost:selected}=rows[active];
+  const {cost:selected}=rows[active];
   const comparison = selected ? models.map(model => ({
     model, quality:assess(model.name,line.task,line.quality), cost: estimate({...line, model:model.name}).monthly,
   })).sort((a,b)=>a.cost-b.cost) : [];
@@ -107,78 +124,25 @@ export default function Home() {
     <p>{isExample
       ? "Example data. Replace the numbers with your own monthly usage."
       : "Select a workload to edit. The estimate combines all workloads."}</p>
-    <div className="workloads" role="group" aria-label="Select a workload">
-      {lines.map((item,i)=><button key={i} aria-pressed={i===active} onClick={()=>select(i)}>
-        {i+1} · {item.task} · {rows[i].cost ? usd(rows[i].cost.monthly) : "Needs input"}
+    <div className="jobPicker" role="group" aria-label="Select a workload">
+      {lines.map((item,i)=><button key={i} ref={i===active?activeJob:null} aria-pressed={i===active} onClick={()=>{select(i);focusJob();}}>
+        <span>{i+1} · {item.task}</span>
+        <strong>{item.model}</strong>
+        <span>{rows[i].cost ? usd(rows[i].cost.monthly)+"/mo" : "Needs input"}</span>
       </button>)}
-      <button disabled={lines.length>=limit} onClick={()=>change([...lines,
-        {...sample,calls:"",input:"",output:""}],lines.length)}>+ Add workload</button>
+      <button disabled={lines.length>=limit} onClick={()=>openJob([...lines,
+        {...sample,calls:"",input:"",output:""}],lines.length)}>{lines.length>=limit?"10 workload limit":"+ Add workload"}</button>
     </div>
     <section className="calculator">
-      <article>
-        <div className="row"><h2>Workload {active+1}</h2>
-          <button className="link" onClick={()=>{if(confirm("Replace this workload with the example?")) update(sample);}}>Load example</button></div>
-        <label>Provider and model<select ref={editor} value={line.model} onChange={e=>update(selectModel(line,e.target.value))}>
-          {providers.map(provider=><optgroup key={provider} label={provider}>
-            {models.filter(m=>m.provider===provider).map(m=><option key={m.name} value={m.name}>{provider} · {m.name}</option>)}
-          </optgroup>)}</select></label>
-        <div className="inputs">
-        {(["calls","input","output"] as const).map((field,i)=><label key={field}>
-          {["Monthly API calls","Input tokens / call","Output tokens / call"][i]}
-          <input inputMode="numeric" maxLength={10} value={line[field]} onChange={e=>update({...line,[field]:e.target.value})}/>
-        </label>)}
-        </div>
-        <label>Task type<select value={line.task} onChange={e=>update({...line,task:e.target.value,easy:suggestedEasy(e.target.value)})}>
-          {tasks.map(t=><option key={t}>{t}</option>)}
-        </select></label>
-        <label>Quality requirement<select value={line.quality} onChange={e=>update({...line,quality:e.target.value})}>
-          {qualities.map(q=><option key={q}>{q}</option>)}
-        </select></label>
-        <p className="qualityNote">Current model · {currentQuality.tier} for {line.task}.
-          {" "}{currentQuality.eligible ? "" : "Outside the selected quality filter. "}
-          <a href="#compare">See evidence ↓</a></p>
-        {(["prefix","hits","batch","easy"] as const).map(field=>{
-          const title={prefix:"Input tokens in a repeated prefix",hits:"Expected cache hit rate",batch:"Calls that can wait 24 hours",easy:"Easy calls eligible for routing"}[field];
-          const value=line[field] ?? (field==="easy" ? suggestedEasy(line.task) : "0");
-          return <div key={field} className="share">
-            <label htmlFor={field}>{title} (%)</label>
-            <div className="row">
-              <input type="range" aria-label={title+" slider"} min="0" max="100"
-                value={Number(value) || 0} onChange={e=>update({...line,[field]:e.target.value})}/>
-              <input id={field} inputMode="numeric" maxLength={3} value={value}
-                onChange={e=>update({...line,[field]:e.target.value})}/>
-            </div>
-            {field==="easy" && <>
-              <p className="hint">{suggestedEasy(line.task)==="20"
-                ? "We start at 20% for repetitive labels and fixed-format extraction. This is a pilot assumption."
-                : "Starts at 0% until you identify routine calls."} Use a rule such as a known intent or a fixed template. Changing task resets this share.</p>
-              <label className="allModels"><input type="checkbox" checked={line.strategy==="retain"}
-                onChange={e=>update({...line,strategy:e.target.checked?"retain":"auto"})}/>
-                Keep difficult calls on the current model</label>
-              <p className="hint">Unchecked allows a full switch. At 100% easy, all calls can move.</p>
-            </>}
-            {field==="hits" && <p className="hint">Share of synchronous calls that reuse the exact prefix within its cache lifetime. Use observed hits where possible. Leave at 0 if unsure. Changing models resets this rate.</p>}
-          </div>;
-        })}
-        <details>
-          <summary>DeepSeek direct peak traffic · {line.peak ?? "100"}%</summary>
-          <label>Calls during peak hours (%)
-            <input inputMode="numeric" maxLength={3} value={line.peak ?? "100"} onChange={e=>update({...line,peak:e.target.value})}/>
-          </label>
-          <p>Weekdays 01:00–04:00 and 06:00–10:00 UTC except Chinese public holidays. Other calls cost half as much. Default assumes peak pricing.</p>
-        </details>
-        {error && <p role="alert">{error}</p>}
-        <div className="row">
-          <button className="link" disabled={lines.length>=limit}
-            onClick={()=>change([...lines,{...line}],lines.length)}>Duplicate</button>
-          <button className="link" disabled={lines.length===1} onClick={()=>{
-            if(confirm("Remove this workload?")) change(lines.filter((_,i)=>i!==active),Math.max(0,active-1));
-          }}>Remove</button>
-        </div>
-      </article>
+      <WorkloadEditor key={active} line={line} index={active} editor={editor} update={update}
+        duplicate={lines.length>=limit?undefined:()=>openJob([...lines,{...line}],lines.length)}
+        remove={lines.length===1?undefined:()=>{
+          if(confirm("Remove this workload?")) openJob(lines.filter((_,i)=>i!==active),Math.max(0,active-1));
+        }}/>
       <aside aria-live="polite">
         <small>MONTHLY ESTIMATE · USD · ALL WORKLOADS</small>
         <b>{result ? usd(result.monthly) : "—"}</b>
+        {!result && <p>Complete every workload to see the combined cost.</p>}
         {result && <>
           <div className="bar"><div style={{width:100*result.inputCost/result.monthly+"%"}}/></div>
           <div className="row"><span>Input tokens</span>{usd(result.inputCost)}</div>
@@ -186,7 +150,8 @@ export default function Home() {
           <div className="row annual">Annual estimate <strong>{usd(result.monthly*12)}</strong></div>
         </>}
         {rows.map((row,i)=><div className="row" key={i}>
-          <span>{i+1} · {lines[i].model}</span>{row.cost ? usd(row.cost.monthly) : "Needs input"}
+          <span>{i+1} · {lines[i].model}</span>{row.cost ? usd(row.cost.monthly) :
+            <button className="fixJob" onClick={()=>{select(i);focusJob();}}>Edit workload {i+1}</button>}
         </div>)}
         {plan && <div className="savings">
           <small>SAME MODELS · ESTIMATED SAVINGS</small>

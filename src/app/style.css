@@ -16,7 +16,7 @@ label{display:block;font-size:14px;font-weight:bold;margin-top:22px}
 select,input,button{font:inherit;border-radius:10px}
 input,select{background:#fcfdfb;color:inherit;padding:13px;width:100%;border:1px solid #c5d1ce;font-size:17px;font-weight:400;margin-top:6px}
 .inputs{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
-.inputs label:first-child{grid-column:1/-1}
+.inputs>div:first-child{grid-column:1/-1}
 button,summary{cursor:pointer}
 button{background:#baf795;color:#103a32;border:0;font-weight:bold;padding:14px;width:100%}
 button:hover{filter:brightness(.94)}
@@ -66,7 +66,7 @@ article details{margin-top:18px;padding:14px 0 0}
 .share input:last-child{width:78px;flex-shrink:0;text-align:center}
 aside p{color:#d7e8e3;font-size:14px;margin:24px 0}
 aside .row{flex-wrap:wrap}
-.inputs label{min-width:0}
+.inputs>div{min-width:0}
 header strong{display:flex;gap:9px;align-items:center}
 header i{display:inline-block;width:34px;height:34px;background:url(/icon.svg) center/contain no-repeat}
 .siteHeader nav a{display:inline-flex;align-items:center;min-height:44px}
@@ -188,3 +188,41 @@ table.breakdown{width:100%;text-align:left;border-spacing:0 9px}
 
 @media(max-width:460px){.siteHeader nav a:first-child{display:none}.siteHeader nav{gap:12px}}
 @media(max-width:370px){.heroActions>*{flex-basis:100%}}
+
+.jobPicker{display:flex;gap:10px;overflow-x:auto;padding:6px;margin:0 -6px 12px;scroll-padding:6px}
+.jobPicker button{flex:0 0 auto;width:auto;font-size:14px;padding:12px 18px}
+.jobPicker [aria-pressed]{background:white;border:1px solid #c5d1ce;text-align:left;max-width:min(265px,75vw);overflow-wrap:anywhere}
+.jobPicker span{display:block;font:13px/1.5 Arial;color:#48635c}
+.jobPicker strong{display:block;margin:3px 0;font-size:15px}
+.jobPicker [aria-pressed=true]{background:#103b37;color:white;border-color:#103b37}
+.jobPicker [aria-pressed=true] span{color:#d5e8e1}
+.jobPicker [aria-pressed=true] span:last-child{color:#baf795}
+.workloadEditor fieldset{min-width:0;border:none;margin:22px 0 0;padding:0}
+.workloadEditor legend{color:#006859;font:bold 13px/1.5 monospace;letter-spacing:.6px;padding:0}
+.workloadEditor label{margin-top:14px}
+.workloadEditor .hint,.fieldError{font-size:13px;margin:6px 0 0}
+.workloadEditor [aria-invalid=true]{border-color:#a23222;background:#fff8f6}
+.fieldError{color:#9c3020;font-weight:bold}
+.workloadEditor .tokenGuide{margin-top:12px;border:none;padding:0;color:#006859}
+.tokenGuide summary{margin:0;padding:8px 0}
+.tokenGuide p{margin:6px 0}
+.workloadEditor .qualityNote{margin:10px 0}
+.advanced{background:#f4f7f3;border:1px solid #dae1d9;border-radius:12px;padding:16px}
+.advanced summary{margin:0;font-size:16px}
+.advanced summary span{display:block;color:#48635c;font:13px/1.6 Arial;margin-top:5px}
+.advanced .row{flex-wrap:nowrap}
+.advanced input[type=range]{height:36px}
+.editorActions{margin-top:18px}
+.editorActions button{flex:1;background:white;border:1px solid #c5d1ce;padding:11px;font-size:14px}
+.editorActions button:last-child{color:#913220}
+.calculator aside{overflow-wrap:anywhere}
+@media(max-width:740px){
+  .jobPicker button{padding:10px 14px}
+  .jobPicker [aria-pressed]{max-width:60vw}
+  .workloadEditor input,.workloadEditor select{font-size:16px}
+  .workloadEditor .inputs{display:grid;gap:0 10px}
+  .workloadEditor .inputs label{font-size:13px}
+}
+@media(max-width:365px){.workloadEditor .inputs{display:block}}
+.calculator .fixJob{width:auto;padding:9px 12px;font-size:14px}
+.jobPicker [aria-pressed]:focus-visible{outline-offset:2px}

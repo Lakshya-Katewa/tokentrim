@@ -58,3 +58,5 @@ Verified the hosted lead RPC and anonymous denial. Added optional Brevo delivery
 **Tomorrow:** Complete remaining implementation, evidence and submission checks before the December 21 review.
 
 **December 19 landing page** — Added an all-workload comparison with an explicit example label on desktop and mobile. Verified keyboard focus on both entry paths and in-memory description preservation at 320, 390, 768 and 1440 pixels. Updated landing copy, screenshots and the HTML smoke check. The local production build and all 102 tests passed.
+
+**December 19 calculator** — Separated the workload editor from the home page. Added grouped-number paste handling, field errors, token guidance, compact workload selectors and an advanced section. Verified the $540, $1,350 and $2,025 examples, $879.75 cache and batch result, restored drafts and ten-workload limit in Chrome. All 105 unit tests passed.
