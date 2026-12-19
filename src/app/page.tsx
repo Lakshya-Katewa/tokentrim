@@ -27,9 +27,11 @@ export default function Home() {
       try {
         const draft = localStorage.getItem(key);
         if (draft) set(restoreDraft(draft));
+      } catch {message("Couldn’t restore the draft. Showing example data. Changes may be lost on reload.");}
+      try {
         const report = localStorage.getItem(key+"-report");
         if (report) save(restoreDraft(report));
-      } catch {message("Some local data could not be restored.");}
+      } catch {message("Some local data could not be restored. Check the workloads before sharing.");}
     });
     return () => cancelAnimationFrame(frame);
   },[]);
@@ -40,13 +42,22 @@ export default function Home() {
     try { localStorage.setItem(key,JSON.stringify(next)); }
     catch { message("Draft changes could not be saved on this device."); }
   }
-  function focusJob() {
+  function focusJob(findError=false) {
     requestAnimationFrame(()=>{
       const button=activeJob.current;
       const picker=button?.parentElement;
       if(button && picker) {
         const offset=button.getBoundingClientRect().left-picker.getBoundingClientRect().left;
         picker.scrollLeft+=offset-(picker.clientWidth-button.offsetWidth)/2;
+      }
+      if(findError) {
+        const field=editor.current?.closest("article")?.querySelector<HTMLInputElement>('[aria-invalid="true"]:enabled');
+        if(field) {
+          const details=field.closest("details");
+          if(details) details.open=true;
+          field.focus();
+          return;
+        }
       }
       editor.current?.focus();
     });
@@ -60,6 +71,7 @@ export default function Home() {
   }
   const line=lines[active];
   const {rows,total:result}=summarize(lines);
+  const incomplete=rows.findIndex(row=>!row.cost);
   const {cost:selected}=rows[active];
   const comparison = selected ? models.map(model => ({
     model, quality:assess(model.name,line.task,line.quality), cost: estimate({...line, model:model.name}).monthly,
@@ -152,7 +164,7 @@ export default function Home() {
         </>}
         {rows.map((row,i)=><div className="row" key={i}>
           <span>{i+1} · {lines[i].model}</span>{row.cost ? usd(row.cost.monthly) :
-            <button className="fixJob" onClick={()=>{select(i);focusJob();}}>Edit workload {i+1}</button>}
+            <button className="fixJob" onClick={()=>{select(i);focusJob(true);}}>Edit workload {i+1}</button>}
         </div>)}
         {plan && <div className="savings">
           <small>SAME MODELS · ESTIMATED SAVINGS</small>
@@ -204,7 +216,12 @@ export default function Home() {
         <div className="planLinks"><a href="#calculator">↑ Edit workloads</a><a href="#compare">Compare model prices ↓</a></div>
         <Recommendations plan={alternatives} lines={lines}/>
         <div id="share-report"><Share key={JSON.stringify(lines)} lines={lines}/></div>
-      </> : <p>Complete all workloads to see recommendations.</p>}
+      </> : <div>
+        <p>Complete all workloads to see recommendations.</p>
+        {incomplete>=0 && <button onClick={()=>{select(incomplete);focusJob(true);}}>
+          Fix workload {incomplete+1}
+        </button>}
+      </div>}
     </section>
     <section id="compare" aria-labelledby="comparison">
       <small>MODEL COMPARISON</small>

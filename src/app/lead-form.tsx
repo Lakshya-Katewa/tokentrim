@@ -5,6 +5,7 @@ import {bands,leadRequest,offer} from "../contracts/lead";
 export function LeadForm({reportId,saved}:{reportId:string;saved:number}) {
   const extra=offer(saved);
   const [ready,setReady]=useState<boolean|null>(null);
+  const [attempt,retry]=useState(0);
   const [enabled,enable]=useState(false);
   const [intent,select]=useState<"report"|"callback"|"price_alert">("report");
   const [busy,setBusy]=useState(false);
@@ -13,11 +14,17 @@ export function LeadForm({reportId,saved}:{reportId:string;saved:number}) {
   const form=useRef<HTMLFormElement>(null);
   useEffect(()=>{
     const controller=new AbortController();
-    fetch("/api/leads",{signal:controller.signal,cache:"no-store"}).then(r=>r.json())
-      .then(data=>{enable(data.enabled===true);setReady(data.ready===true);})
-      .catch(()=>{if(!controller.signal.aborted) setReady(false);});
-    return ()=>controller.abort();
-  },[]);
+    const timer=setTimeout(()=>controller.abort(),8000);
+    let active=true;
+    fetch("/api/leads",{signal:controller.signal,cache:"no-store"}).then(r=>{
+      if(!r.ok) throw new Error("Contact check failed");
+      return r.json();
+    })
+      .then(data=>{if(!active) return;enable(data.enabled===true);setReady(data.ready===true);})
+      .catch(()=>{if(active) setReady(false);})
+      .finally(()=>clearTimeout(timer));
+    return ()=>{active=false;clearTimeout(timer);controller.abort();};
+  },[attempt]);
   function reset() {
     token.current="";
     setState("");
@@ -56,7 +63,10 @@ export function LeadForm({reportId,saved}:{reportId:string;saved:number}) {
     finally {setBusy(false);}
   }
   if(ready===null) return <p role="status">Checking contact options…</p>;
-  if(!ready) return <p>Contact options are temporarily unavailable. Keep the report link above.</p>;
+  if(!ready) return <div>
+    <p role="status">Contact options are temporarily unavailable. Keep the report link above.</p>
+    <button onClick={()=>{setReady(null);retry(n=>n+1);}}>Retry contact options</button>
+  </div>;
   return <section className="lead">
     <h2>{extra==="callback"?"Explore your savings with Meterline":extra==="price_alert"?"Interested in lower prices?":"Email your report"}</h2>
     {extra && <div className="workloads">
@@ -83,7 +93,7 @@ export function LeadForm({reportId,saved}:{reportId:string;saved:number}) {
             "I agree to be emailed about model price drops. This records interest only."}</label>}
           <button disabled={busy}>{busy?"Submitting…":state==="retryable"?"Retry email":report?"Send report":callback?"Request callback":"Register interest"}</button>
         </fieldset>}
-        <p role="status">{messages[state]}</p>
+        <p role="status">{busy?"Submitting your request…":messages[state]}</p>
       </form>}
   </section>;
 }

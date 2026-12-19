@@ -252,3 +252,14 @@ for run in 1 2 3; do
   done
 done
 ```
+
+### Failure and retry checks
+
+Use the temporary browser installation from the accessibility section and a production build running on port 3141.
+
+```sh
+cp scripts/check-recovery.mjs "$audit/"
+node "$audit/check-recovery.mjs" http://127.0.0.1:3141
+```
+
+This test uses an isolated mobile Chrome profile. It corrupts a local draft, checks that the saved snapshot remains available, and checks keyboard focus after selecting an incomplete workload. It simulates a malformed report response, a stalled contact check and a failed submission. Retries must preserve request IDs and email input. All writes are intercepted. The missing report check uses an invalid ID.

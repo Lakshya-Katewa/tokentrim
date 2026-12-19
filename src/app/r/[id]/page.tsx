@@ -28,11 +28,13 @@ export async function generateMetadata({params}:Props) {
 }
 
 export default async function Report({params}:Props) {
-  const report=await get((await params).id);
+  const {id}=await params;
+  const report=await get(id);
   if(!report) return <main>
     <header><strong>TokenTrim</strong><Link href="/">Open calculator</Link></header>
     <h1>Report temporarily unavailable</h1>
     <p>We couldn’t load this estimate. Keep the link and try again later.</p>
+    <a href={"/r/"+encodeURIComponent(id)}>Retry loading report</a>
   </main>;
   const {url,created_at,snapshot}=report;
   const {lines,plan}=snapshot;
@@ -60,7 +62,7 @@ export default async function Report({params}:Props) {
       </div>
       <p className="otherScenario">Keeping the current models and applying only cache and batch discounts would cost <strong>{usd(snapshot.sameModel)}/month</strong>. This is a separate scenario.</p>
       <div id="contact">
-        <LeadForm reportId={(await params).id} saved={plan.saved}/>
+        <LeadForm reportId={id} saved={plan.saved}/>
       </div>
       <section id="decisions" aria-label="Workload decisions">
         <Recommendations plan={plan} lines={lines}/>

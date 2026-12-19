@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {z} from "zod";
 import {LeadForm} from "./lead-form";
 import {reportInput} from "../contracts/report";
 import {restoreDraft,type Draft} from "../engine/baseline";
@@ -62,6 +63,10 @@ export function LinkActions({url,printable=false}:{url:string;printable?:boolean
   </div>;
 }
 
+const createdReport=z.object({
+  id:z.uuidv4(),url:z.url({protocol:/^https?$/}),annual:z.number(),saved:z.number()
+}).refine(data=>new URL(data.url).pathname==="/r/"+data.id);
+
 export function Share({lines}:{lines:Draft[]}) {
   const token=useRef("");
   const [error,setError]=useState("");
@@ -75,13 +80,12 @@ export function Share({lines}:{lines:Draft[]}) {
       token.current ||= crypto.randomUUID();
       const response=await fetch("/api/reports",{method:"POST",headers:{"Content-Type":"application/json"},
         body:JSON.stringify({...reportInput(lines),requestId:token.current}),signal:AbortSignal.timeout(15000)});
-      const data=await response.json();
       if(!response.ok) {
         setError(response.status===429?"Report limit reached. Try again in 10 minutes.":
           response.status===409?"Refresh the calculator before sharing this estimate.":
           response.status===422?"Check your workload values before sharing.":
           "Sharing is unavailable. Your local calculation is unchanged. Try again later.");
-      } else save(data);
+      } else save(createdReport.parse(await response.json()));
     } catch {setError("Couldn’t confirm creation. Retry to retrieve the same link.");}
     finally {setBusy(false);}
   }
@@ -94,6 +98,7 @@ export function Share({lines}:{lines:Draft[]}) {
       <LinkActions url={report.url}/>
       <LeadForm reportId={report.id} saved={report.saved}/>
     </> : <button disabled={busy} onClick={create}>{busy?"Creating report…":"Create shareable report"}</button>}
+    <span role="status">{busy?" Saving a snapshot of this estimate…":""}</span>
     {error && <p role="alert">{error}</p>}
   </section>;
 }
