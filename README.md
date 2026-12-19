@@ -111,3 +111,7 @@ Use a dedicated project. Set LLM_MODEL to gemini-3.1-flash-lite and add LLM_API_
 [Open the synthetic report](https://tokentrim-indol.vercel.app/r/19a69d1f-b7ee-4356-a9f0-4c037df7282e) · [Desktop](docs/public-report.png) · [Mobile](docs/public-mobile.png) · [Preview image](docs/social-preview.png) · [Sample PDF](docs/sample-report.pdf)
 
 Use Copy link or the browser share menu where available. Print / Save PDF opens the browser print dialog. The printed report includes the public link, assumptions and model shortlist. Keep the link and PDF away from anyone who should not see your usage. Choosing Use these inputs asks before replacing your local draft and uses the current catalog.
+
+### Scoped quota locks
+
+After the first three migrations, apply `supabase/migrations/202612190001_scoped_usage_locks.sql` with writes paused and in-flight requests drained. Run `node scripts/check-supabase.mjs --gate` and confirm “Scoped quota locks active” before resuming writes. The app accepts either gate version. The original migration serializes every reservation. The new function serializes intake against its global budget, leads against their global cap and report creation per network. Each call collects at most 64 expired rate events. The AI reservation ledger is retained. Run concurrency tests only on the disposable CI database.

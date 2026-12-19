@@ -66,11 +66,14 @@ if (!process.exitCode && process.argv.includes("--gate")) {
     const server = await probe(key);
     const client = await probe(publicKey);
     console.log("Usage gate server", server.status, "anonymous", client.status);
-    if (!server.ok || await server.json() !== "gate_v1" || ![401,403,404].includes(client.status))
+    const version=server.ok ? await server.json() : null;
+    if(version==="gate_v1") console.log("Shared quota lock active. Scoped locks require migration 202612190001.");
+    if(version==="gate_v2") console.log("Scoped quota locks active.");
+    if (!["gate_v1","gate_v2"].includes(version) || ![401,403,404].includes(client.status))
       throw new Error();
     console.log("Usage gate verified without reserving quota.");
   } catch {
-    console.error("Unable to verify gate_v1 and anonymous denial. Check migration 202612180002 and grants.");
+    console.error("Unable to verify usage gate and anonymous denial. Check migration 202612180002 and grants.");
     process.exitCode = 1;
   }
 }

@@ -19,6 +19,10 @@ for(const role of ["anon","authenticated"]) {
   assert.equal(await sql(`select has_function_privilege('${role}','public.reserve_usage(text,text,uuid,text,text)','execute')`),"f");
 }
 assert.equal(await call("probe",1),"gate_v1");
+await sql(await readFile("supabase/migrations/202612190001_scoped_usage_locks.sql","utf8"));
+assert.equal(await call("probe",1),"gate_v2");
+for(const role of ["anon","authenticated"])
+  assert.equal(await sql(`select has_function_privilege('${role}','public.reserve_usage(text,text,uuid,text,text)','execute')`),"f");
 assert.equal(await call("intake",1,undefined,1,"different"),"invalid");
 const id="'10000000-0000-4000-8000-000000000001'";
 assert.equal(await call("intake",1,id),"allowed");
@@ -68,3 +72,27 @@ assert.equal(await lead("reserve",{intent:"callback",consent:true},"gen_random_u
 assert.equal(await sql("select count(*) from public.leads where consent_at is not null"),"1");
 assert.equal(await sql("select count(*) from public.deliveries"),"1");
 console.log("Lead gate passed: one send for 12 concurrent requests, isolated consent and idempotent retry.");
+
+// Count only live events even when more than one cleanup batch has expired.
+await sql(`insert into public.quota_buckets
+  select 'leads',repeat(md5(i::text),2),now()-interval '2 days',now()-interval '1 day',1
+  from generate_series(1000,1199) i`);
+assert.equal(await call("leads",901),"allowed");
+assert.equal(await sql("select count(*) from public.quota_buckets where expires_at<=now()"),"136");
+const reports=await Promise.all(Array.from({length:35},()=>call("reports",902)));
+assert.equal(reports.filter(x=>x==="allowed").length,30);
+assert.equal(reports.filter(x=>x==="rate").length,5);
+assert.equal(await call("reports",903),"allowed");
+const recipients=await Promise.all(Array.from({length:10},(_,i)=>call("leads",910+i,undefined,"shared")));
+assert.equal(recipients.filter(x=>x==="allowed").length,3);
+assert.equal(recipients.filter(x=>x==="rate").length,7);
+// Inspect locks within the same transaction, without wall-clock assumptions.
+const locks=await sql(`begin; set role service_role;
+  select public.reserve_usage('reports',repeat('a',64),gen_random_uuid());
+  select count(*) from pg_locks where pid=pg_backend_pid() and locktype='advisory'
+    and classid=842716303 and objsubid=2;
+  select count(*) from pg_locks where pid=pg_backend_pid() and locktype='advisory'
+    and objsubid=1;
+  rollback;`);
+assert.equal(locks,"allowed\n1\n0");
+console.log("Scoped locks, independent networks, recipient contention and bounded expiry passed.");
